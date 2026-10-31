@@ -1,4 +1,4 @@
-# AGENTS.md
+﻿# AGENTS.md
 
 # RentFlow — Property & Rental Management System
 
@@ -40,6 +40,7 @@ Follow these principles throughout the project:
 10. Never silently modify finalized invoices or payments.
 11. Handle loading, error, empty, and success states.
 12. Avoid implementing features outside the requested scope without discussion.
+13. Strict No-Mocking Rule for API and Backend: Never use mock fallback data or dummy credentials for database connections or API endpoints. If environment variables (e.g., DATABASE_URL) are missing, return empty or fail cleanly without falling back to mock strings. Mock data is strictly restricted to isolated, pure UI component layout prototyping; when fetching from or implementing APIs, all mock return data must be completely removed.
 
 ## 3. UI/UX Development Rules
 
@@ -620,6 +621,10 @@ Use service-layer functions for important operations such as:
 
 ## 10. AI Agent Working Instructions
 
+### 10.1 Communication & Language (ភាសាក្នុងការឆ្លើយតប)
+- **រាល់ការសន្ទនា និងឆ្លើយតបទាំងអស់ត្រូវធ្វើឡើងជាភាសាខ្មែរ (Khmer Language)** ជានិច្ច លើកលែងតែ user បានបញ្ជាក់ភាសាផ្សេង។
+- ឈ្មោះ files, code snippets, database schemas, shell commands និងពាក្យបច្ចេកទេស (Technical terms) រក្សាទុកជាភាសាដើម (English) ឲ្យបានត្រឹមត្រូវ។
+
 Before implementing a feature:
 
 1. Read this AGENTS.md.
@@ -640,6 +645,7 @@ During implementation:
 - Handle errors explicitly.
 - Add appropriate validation.
 - Preserve existing working functionality.
+- Never use mock fallback data or fake API return data; real APIs must connect to actual backend services and never return mock data (mock data is strictly permitted for pure UI prototyping only).
 
 After implementation:
 

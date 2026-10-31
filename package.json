@@ -1,0 +1,45 @@
+{
+  "name": "rentflow",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "nuxt build",
+    "dev": "nuxt dev",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare",
+    "typecheck": "nuxt typecheck",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:push": "drizzle-kit push",
+    "db:check": "drizzle-kit check",
+    "db:test": "tsx server/utils/test-db-connection.ts",
+    "db:studio": "drizzle-kit studio"
+  },
+  "dependencies": {
+    "@lucide/vue": "^1.66.0",
+    "@tanstack/vue-query": "^5.105.0",
+    "@vee-validate/zod": "^4.15.1",
+    "date-fns": "^4.4.0",
+    "drizzle-orm": "^0.45.4",
+    "lucide-vue-next": "^1.0.0",
+    "mysql2": "^3.12.0",
+    "nuxt": "^4.6.3",
+    "vee-validate": "^4.15.1",
+    "vue": "^3.5.44",
+    "vue-router": "^5.4.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@nuxtjs/tailwindcss": "^6.14.0",
+    "@types/node": "^22.13.10",
+    "dotenv": "^16.4.7",
+    "drizzle-kit": "^0.31.11",
+    "postcss-nesting": "^14.0.3",
+    "tailwindcss": "^3.4.17",
+    "tsx": "^4.23.15",
+    "typescript": "^5.8.2",
+    "vue-tsc": "^2.2.8"
+  }
+}
