@@ -13,4 +13,3 @@ useHead({
     <NuxtPage />
   </NuxtLayout>
 </template>
-
