@@ -1,0 +1,24 @@
+{
+  "nav": {
+    "dashboard": "Dashboard",
+    "properties": "Properties",
+    "tenants": "Tenants",
+    "contracts": "Contracts",
+    "utilities": "Utilities",
+    "invoices": "Invoices & Billing",
+    "payments": "Payments",
+    "maintenance": "Maintenance",
+    "reports": "Reports",
+    "settings": "Settings",
+    "signOut": "Sign Out",
+    "publicHome": "Public Home",
+    "collapseSidebar": "Collapse",
+    "expandSidebar": "Expand"
+  },
+  "header": {
+    "title": "SmartRent Operations",
+    "search": "Search properties, rooms, tenants...",
+    "newProperty": "New Property"
+  }
+}
+

@@ -1,0 +1,24 @@
+{
+  "nav": {
+    "dashboard": "ផ្ទាំងគ្រប់គ្រង",
+    "properties": "អចលនទ្រព្យ",
+    "tenants": "អ្នកជួល",
+    "contracts": "កិច្ចសន្យាជួល",
+    "utilities": "កុងទ័រទឹកភ្លើង",
+    "invoices": "វិក្កយបត្រ",
+    "payments": "ការទូទាត់ប្រាក់",
+    "maintenance": "ការជួសជុល",
+    "reports": "របាយការណ៍",
+    "settings": "ការកំណត់",
+    "signOut": "ចាកចេញ",
+    "publicHome": "ទំព័រដើម",
+    "collapseSidebar": "បង្រួម Menu",
+    "expandSidebar": "ពង្រីក Menu"
+  },
+  "header": {
+    "title": "ប្រតិបត្តិការ SmartRent",
+    "search": "ស្វែងរកអចលនទ្រព្យ, បន្ទប់, អ្នកជួល...",
+    "newProperty": "បន្ថែមអចលនទ្រព្យ"
+  }
+}
+
