@@ -1,4 +1,4 @@
-# RentFlow — System Business Flow
+# SmartRent — System Business Flow
 
 ## 1. Main System Flow
 

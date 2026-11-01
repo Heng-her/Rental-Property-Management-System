@@ -4,7 +4,7 @@ definePageMeta({
 })
 
 useHead({
-  title: 'Create Account - RentFlow'
+  title: 'Create Account - SmartRent'
 })
 
 const form = ref({

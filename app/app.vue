@@ -1,8 +1,8 @@
 <script setup lang="ts">
 useHead({
-  title: 'RentFlow - Property & Rental Management System',
+  title: 'SmartRent - Property & Rental Management System',
   meta: [
-    { name: 'description', content: 'Modern SaaS Property & Rental Management System' },
+    { name: 'description', content: 'SmartRent - Modern SaaS Property & Rental Management System' },
     { name: 'viewport', content: 'width=device-width, initial-scale=1' }
   ]
 })

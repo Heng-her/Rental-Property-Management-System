@@ -1,0 +1,58 @@
+<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="rf-tag-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10B981" />
+      <stop offset="100%" stop-color="#0284C7" />
+    </linearGradient>
+    <linearGradient id="rf-ring-grad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#94A3B8" />
+      <stop offset="100%" stop-color="#F8FAFC" />
+    </linearGradient>
+    <filter id="tag-shadow" x="-20%" y="-20%" width="150%" height="150%">
+      <feDropShadow dx="2" dy="5" stdDeviation="4" flood-color="#000000" flood-opacity="0.25" />
+    </filter>
+  </defs>
+
+  <!-- Key Ring Loop -->
+  <path d="M 64 26 C 72 14, 86 16, 88 28 C 90 40, 76 46, 68 34"
+        fill="none" stroke="url(#rf-ring-grad)" stroke-width="3.5" stroke-linecap="round" />
+
+  <!-- Rental Tag Group Tilted at -35deg -->
+  <g transform="translate(46, 54) rotate(-35) translate(-27, -35)" filter="url(#tag-shadow)">
+    <!-- Tag Body -->
+    <path d="M 16 2 
+             L 38 2 
+             Q 42 2, 45 6
+             L 52 18
+             Q 54 22, 54 26
+             L 54 62
+             Q 54 68, 48 68
+             L 6 68
+             Q 0 68, 0 62
+             L 0 26
+             Q 0 22, 2 18
+             L 9 6
+             Q 12 2, 16 2 Z"
+          fill="url(#rf-tag-grad)" />
+
+    <!-- Eyelet Hole -->
+    <circle cx="27" cy="12" r="5" fill="#0F172A" />
+    <circle cx="27" cy="12" r="5" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-opacity="0.6" />
+
+    <!-- House Cutout (White) -->
+    <!-- Roof -->
+    <path d="M 27 24 L 8 40 L 13 40 L 13 41 L 41 41 L 41 40 L 46 40 Z" fill="#FFFFFF" />
+    <!-- Chimney -->
+    <rect x="35" y="27" width="4" height="8" rx="0.5" fill="#FFFFFF" />
+    <!-- House Main Walls -->
+    <rect x="13" y="40" width="28" height="22" fill="#FFFFFF" />
+    <!-- Window Panes (Cutout color matching Tag) -->
+    <rect x="23" y="44" width="3.5" height="3.5" rx="0.5" fill="#059669" />
+    <rect x="27.5" y="44" width="3.5" height="3.5" rx="0.5" fill="#059669" />
+    <rect x="23" y="48.5" width="3.5" height="3.5" rx="0.5" fill="#059669" />
+    <rect x="27.5" y="48.5" width="3.5" height="3.5" rx="0.5" fill="#059669" />
+    <!-- Doorway (Arch top cutout) -->
+    <path d="M 23 62 L 23 56 Q 27 54, 31 56 L 31 62 Z" fill="#059669" />
+  </g>
+</svg>
+

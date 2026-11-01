@@ -15,7 +15,7 @@ const { data: health, status } = await useFetch('/api/health')
       </div>
 
       <h1 class="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-        RentFlow
+        SmartRent
       </h1>
       <p class="mt-2 text-sm text-slate-600 sm:text-base">
         Property &amp; Rental Management System (Nuxt 4 + Vue 3 + Drizzle ORM + MySQL)

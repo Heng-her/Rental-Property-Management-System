@@ -4,7 +4,7 @@ definePageMeta({
 })
 
 useHead({
-  title: 'Sign In - RentFlow'
+  title: 'Sign In - SmartRent'
 })
 
 const form = ref({
@@ -39,7 +39,7 @@ function handleLogin() {
             v-model="form.email"
             type="text"
             required
-            placeholder="manager@rentflow.com"
+            placeholder="manager@smartrent.com"
             class="block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm placeholder-slate-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
           />
         </div>

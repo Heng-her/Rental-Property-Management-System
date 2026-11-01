@@ -6,7 +6,7 @@ definePageMeta({
 const route = useRoute()
 
 useHead({
-  title: `Property Details #${route.params.id} - RentFlow`
+  title: `Property Details #${route.params.id} - SmartRent`
 })
 </script>
 

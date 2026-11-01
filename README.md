@@ -1,7 +1,7 @@
-﻿# RentFlow — Property & Rental Management System
+﻿# SmartRent — Property & Rental Management System
 > ប្រព័ន្ធគ្រប់គ្រងការជួល និងអចលនទ្រព្យ (Multi-Tenant SaaS Foundation)
 
-RentFlow is an enterprise-grade Property & Rental Management platform built with Nuxt 4, Vue 3, TypeScript, Tailwind CSS, Drizzle ORM, and MySQL.
+SmartRent is an enterprise-grade Property & Rental Management platform built with Nuxt 4, Vue 3, TypeScript, Tailwind CSS, Drizzle ORM, and MySQL.
 
 ---
 
@@ -25,7 +25,7 @@ RentFlow is an enterprise-grade Property & Rental Management platform built with
 
 ## 📁 Project Structure
 
-RentFlow adopts a clean Nuxt 4 directory convention separating client, server, and shared definitions:
+SmartRent adopts a clean Nuxt 4 directory convention separating client, server, and shared definitions:
 
 ```text
 ├── app/                      # Client Application Layer
@@ -129,7 +129,7 @@ DATABASE_URL=mysql://<username>:<password>@<host>:3306/<database_name>
 
 ## 🩺 API Health Endpoint
 
-RentFlow exposes a decoupled health check endpoint:
+SmartRent exposes a decoupled health check endpoint:
 
 - **Route:** `GET /api/health`
 - **Handler:** `server/api/health.get.ts`
@@ -139,7 +139,7 @@ RentFlow exposes a decoupled health check endpoint:
 ```json
 {
   "status": "ok",
-  "service": "RentFlow Property Management API",
+  "service": "SmartRent Property Management API",
   "version": "0.1.0",
   "environment": "development",
   "timestamp": "2026-11-01T02:20:00.000Z",

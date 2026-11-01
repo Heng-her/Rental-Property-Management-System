@@ -12,8 +12,8 @@ import {
   Settings,
   LogOut,
   X,
-  Plus
 } from 'lucide-vue-next'
+import AppLogo from '~/components/ui/AppLogo.vue'
 
 const route = useRoute()
 
@@ -58,13 +58,7 @@ function isActive(path: string) {
     ]">
       <!-- Logo Header -->
       <div class="flex h-16 items-center justify-between px-6 border-b border-slate-800">
-        <NuxtLink to="/dashboard" class="flex items-center gap-2">
-          <div
-            class="h-8 w-8 rounded-lg bg-emerald-500 text-slate-950 font-bold flex items-center justify-center text-lg">
-            R
-          </div>
-          <span class="text-xl font-bold tracking-tight text-white">RentFlow</span>
-        </NuxtLink>
+        <AppLogo size="sm" light show-text to="/dashboard" />
         <button class="lg:hidden text-slate-400 hover:text-white" @click="$emit('close')">
           <X class="h-5 w-5" />
         </button>

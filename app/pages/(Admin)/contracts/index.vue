@@ -4,7 +4,7 @@ definePageMeta({
 })
 
 useHead({
-  title: 'Rental Contracts - RentFlow'
+  title: 'Rental Contracts - SmartRent'
 })
 </script>
 

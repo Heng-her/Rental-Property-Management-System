@@ -4,7 +4,7 @@ definePageMeta({
 })
 
 useHead({
-  title: 'Expenses - RentFlow'
+  title: 'Expenses - SmartRent'
 })
 </script>
 

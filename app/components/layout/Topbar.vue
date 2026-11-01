@@ -25,7 +25,7 @@ const currentDate = new Intl.DateTimeFormat('en-US', {
       </button>
 
       <div>
-        <h2 class="text-lg font-bold text-slate-900 hidden sm:block">RentFlow Operations</h2>
+        <h2 class="text-lg font-bold text-slate-900 hidden sm:block">SmartRent Operations</h2>
         <p class="text-xs text-slate-500 hidden sm:block">{{ currentDate }}</p>
       </div>
     </div>

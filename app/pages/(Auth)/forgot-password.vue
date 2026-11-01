@@ -4,7 +4,7 @@ definePageMeta({
 })
 
 useHead({
-  title: 'Forgot Password - RentFlow'
+  title: 'Forgot Password - SmartRent'
 })
 
 const email = ref('')

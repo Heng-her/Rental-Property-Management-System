@@ -1,10 +1,10 @@
 ﻿# AGENTS.md
 
-# RentFlow — Property & Rental Management System
+# SmartRent — Property & Rental Management System
 
 ## 1. Project Overview
 
-RentFlow is a Property & Rental Management System designed to manage rental properties, apartments, condominiums, rooms, tenants, rental contracts, utility meters, monthly billing, invoices, payments, expenses, and maintenance.
+SmartRent is a Property & Rental Management System designed to manage rental properties, apartments, condominiums, rooms, tenants, rental contracts, utility meters, monthly billing, invoices, payments, expenses, and maintenance.
 
 The system should support:
 
@@ -622,8 +622,18 @@ Use service-layer functions for important operations such as:
 ## 10. AI Agent Working Instructions
 
 ### 10.1 Communication & Language (ភាសាក្នុងការឆ្លើយតប)
+
 - **រាល់ការសន្ទនា និងឆ្លើយតបទាំងអស់ត្រូវធ្វើឡើងជាភាសាខ្មែរ (Khmer Language)** ជានិច្ច លើកលែងតែ user បានបញ្ជាក់ភាសាផ្សេង។
 - ឈ្មោះ files, code snippets, database schemas, shell commands និងពាក្យបច្ចេកទេស (Technical terms) រក្សាទុកជាភាសាដើម (English) ឲ្យបានត្រឹមត្រូវ។
+
+### 10.2 Project Identity & Branding (អត្តសញ្ញាណគម្រោង និង Logo)
+
+- **Official Name:** ឈ្មោះផ្លូវការនៃគម្រោងគឺ **SmartRent** (ហាមប្រើ ឬហៅច្រឡំជា RentFlow ឬ Rently ជាដាច់ខាត)។
+- **Logo Design Rule:**
+  - Logo របស់ SmartRent គឺជារូប **Icon-Only Mark សុទ្ធសាធ** (គ្មានអក្សរបង្កប់ក្នុងរូប Logo ឡើយ)។
+  - ទម្រង់និមិត្តសញ្ញា៖ ជា **Rental Key Tag / Price Tag** បញ្ឆិត ៣៥ ដឺក្រេ ដែលមានឆ្លាក់រូប **House Silhouette Cutout** (ដំបូល, បង្អួច ៤ ផ្ទាំង, បំពង់ផ្សែង និងទ្វាររាងកោង) ព្រមទាំងមាន **Key Ring Loop** នៅផ្នែកខាងលើ។
+  - ពណ៌អត្តសញ្ញាណ៖ Gradient **Emerald Green (#10B981)** ទៅ **Teal / Cyan (#0284C7)**។
+  - Logo Component និងឯកសារផ្លូវការ៖ [AppLogo.vue](file:///d:/1code/Rental%20&%20Property%20Management%20System/app/components/ui/AppLogo.vue) និង [public/logo.svg](file:///d:/1code/Rental%20&%20Property%20Management%20System/public/logo.svg)។
 
 Before implementing a feature:
 
@@ -726,7 +736,7 @@ Recommended phases:
 
 ## 12. Final Instruction
 
-RentFlow should be developed as a reliable, extensible property management platform.
+SmartRent should be developed as a reliable, extensible property management platform.
 
 Always prioritize:
 
