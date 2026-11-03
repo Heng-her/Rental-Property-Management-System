@@ -653,6 +653,22 @@ Use service-layer functions for important operations such as:
   - `npm run db:migrate:remote` — Apply migrations to production Cloudflare D1 database.
 - **Deployment Platform:** Cloudflare Pages with Nitro preset `cloudflare-pages`.
 
+### 10.4 Development Strategy: UI Prototyping First, then Backend API (យុទ្ធសាស្ត្រអភិវឌ្ឍន៍៖ ធ្វើ UI គំរូជាមុន រួចទើបបន្ត Backend API)
+
+- **Stage 1 — High-Fidelity UI Prototyping (ដំណាក់កាលទី ១៖ ធ្វើ UI គំរូជាមុន):**
+  - Design and build comprehensive, realistic, and interactive UI page prototypes using `shadcn-vue`, Tailwind CSS, Lucide icons, and rich sample data directly inside the Vue components.
+  - Implement full layout structures: metric cards, data tables, filter bars, search inputs, status badges, forms, and action dialogs (Modals/Drawers).
+  - Allow the user to preview, click, test, and provide feedback on the user experience and business workflows in the browser before writing database tables or API logic.
+  - Mock data is explicitly permitted and encouraged during this UI prototyping stage to create realistic data representations.
+
+- **Stage 2 — Backend API & Cloudflare D1 Integration (ដំណាក់កាលទី ២៖ បន្តធ្វើ Backend API និង Database):**
+  - Once the UI prototype for a page/module is approved by the user, proceed to backend implementation:
+    1. Define Drizzle ORM SQLite schema in `server/database/schema/`.
+    2. Generate and apply D1 migrations (`npm run db:generate` and `npm run db:migrate:local`).
+    3. Build Nitro API route handlers in `server/api/` with Zod validation.
+    4. Connect frontend components to real endpoints using `useFetch` or `@tanstack/vue-query`.
+    5. Completely remove sample mock data from the UI components once connected to real APIs.
+
 Before implementing a feature:
 
 1. Read this AGENTS.md.
@@ -693,7 +709,10 @@ If a requirement is ambiguous and affects financial calculations, ownership, bil
 
 ## 11. Development Priority
 
-Implement the project incrementally.
+Implement the project incrementally following the **UI Prototyping First Strategy**:
+For each module below:
+1. **Step A (UI Prototype First):** Design and review the interactive UI prototype using `shadcn-vue` and realistic sample data.
+2. **Step B (Backend & D1 Integration):** Once the user approves the UI layout, build the backend APIs, Cloudflare D1 schema, and connect real data.
 
 Recommended phases:
 
