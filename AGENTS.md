@@ -1,4 +1,4 @@
-﻿# AGENTS.md
+# AGENTS.md
 
 # SmartRent — Property & Rental Management System
 
@@ -40,7 +40,7 @@ Follow these principles throughout the project:
 10. Never silently modify finalized invoices or payments.
 11. Handle loading, error, empty, and success states.
 12. Avoid implementing features outside the requested scope without discussion.
-13. Strict No-Mocking Rule for API and Backend: Never use mock fallback data or dummy credentials for database connections or API endpoints. If environment variables (e.g., DATABASE_URL) are missing, return empty or fail cleanly without falling back to mock strings. Mock data is strictly restricted to isolated, pure UI component layout prototyping; when fetching from or implementing APIs, all mock return data must be completely removed.
+13. Strict No-Mocking Rule for API and Backend: Never use mock fallback data or dummy credentials for database connections or API endpoints. If database bindings (e.g., Cloudflare D1 binding "DB") are missing, fail cleanly with clear errors without falling back to mock strings or fake records. Mock data is strictly restricted to isolated, pure UI component layout prototyping; when fetching from or implementing APIs, all mock return data must be completely removed.
 
 ## 3. UI/UX Development Rules
 
@@ -533,20 +533,24 @@ Never trust frontend role checks as the only security mechanism.
 
 ## 7. Database Design Principles
 
-Use relational database design.
+Use relational database design with **Cloudflare D1 (Serverless SQLite)** and **Drizzle ORM (`drizzle-orm/d1`, dialect: `sqlite`)**.
 
-Requirements:
+### 7.1 Database Engine & Architecture
+- **Engine:** Cloudflare D1 (Serverless SQLite at the Edge).
+- **ORM:** Drizzle ORM with `sqlite` dialect.
+- **Do NOT use MySQL or `mysql2`:** The project has been fully migrated to Cloudflare D1. Never install or reintroduce MySQL drivers.
+- **Cloudflare Binding:** Bound as `DB` in `wrangler.toml` and accessed in Nitro/Nuxt handlers via `useDrizzle(event)` from `server/database/index.ts`.
+- **Local Development:** Wrangler manages the local SQLite database under `.wrangler/state/v3/d1` with zero external database server requirements.
 
-- Use primary keys.
-- Use foreign keys.
-- Add indexes for frequently queried fields.
-- Add unique constraints where necessary.
-- Use appropriate database transactions.
-- Avoid unnecessary duplicated data.
-- Preserve historical records.
-- Use soft deletion only where appropriate.
-- Maintain created_at and updated_at fields.
-- Track created_by and updated_by for important operations.
+### 7.2 Schema & Data Integrity Rules
+- Use primary keys (`text('id').primaryKey().$defaultFn(() => crypto.randomUUID())` or auto-incrementing integer).
+- Use foreign keys with cascade/set null rules where appropriate.
+- Add indexes on frequently queried foreign keys and search fields.
+- Add unique constraints where necessary (e.g., duplicate contract periods, unique meter numbers).
+- Use database transactions (or D1 batch executions `db.batch([...])`) for operations modifying multiple related financial or operational records.
+- Preserve historical records: Never overwrite historical billing, invoice items, or utility rates.
+- Maintain `created_at` and `updated_at` timestamps (`integer({ mode: 'timestamp' })` or ISO text).
+- Track `created_by` and `updated_by` for financial operations.
 
 Important relationships:
 
@@ -634,6 +638,20 @@ Use service-layer functions for important operations such as:
   - ទម្រង់និមិត្តសញ្ញា៖ ជា **Rental Key Tag / Price Tag** បញ្ឆិត ៣៥ ដឺក្រេ ដែលមានឆ្លាក់រូប **House Silhouette Cutout** (ដំបូល, បង្អួច ៤ ផ្ទាំង, បំពង់ផ្សែង និងទ្វាររាងកោង) ព្រមទាំងមាន **Key Ring Loop** នៅផ្នែកខាងលើ។
   - ពណ៌អត្តសញ្ញាណ៖ Gradient **Emerald Green (#10B981)** ទៅ **Teal / Cyan (#0284C7)**។
   - Logo Component និងឯកសារផ្លូវការ៖ [AppLogo.vue](file:///d:/1code/Rental%20&%20Property%20Management%20System/app/components/ui/AppLogo.vue) និង [public/logo.svg](file:///d:/1code/Rental%20&%20Property%20Management%20System/public/logo.svg)។
+
+### 10.3 Database & Cloud Infrastructure (Cloudflare D1 & Pages)
+
+- **Primary Database:** **Cloudflare D1 (Serverless SQLite)** via Drizzle ORM (`drizzle-orm/d1`, dialect: `sqlite`).
+- **Strict No-MySQL Rule:** The project has migrated from MySQL to Cloudflare D1. Never install `mysql2` or reintroduce MySQL drivers/connections.
+- **Accessing Database in Server Handlers:**
+  - Import `useDrizzle` from `~/server/database/index.ts` (e.g. `const db = useDrizzle(event)`).
+  - The database binding is provided by Cloudflare runtime via `event.context.cloudflare.env.DB`.
+- **Database & Migration Commands:**
+  - `npm run db:test` — Verify connection to local D1 instance.
+  - `npm run db:generate` — Generate SQLite migration files into `./drizzle`.
+  - `npm run db:migrate:local` — Apply migrations to local Wrangler D1 database.
+  - `npm run db:migrate:remote` — Apply migrations to production Cloudflare D1 database.
+- **Deployment Platform:** Cloudflare Pages with Nitro preset `cloudflare-pages`.
 
 Before implementing a feature:
 

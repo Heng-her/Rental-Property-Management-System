@@ -1,97 +1,47 @@
-import { drizzle, type MySql2Database } from 'drizzle-orm/mysql2'
-import mysql from 'mysql2/promise'
+import { drizzle, type DrizzleD1Database } from 'drizzle-orm/d1'
+import type { H3Event } from 'h3'
 import * as schema from './schema/index'
 
-let pool: mysql.Pool | null = null
-let dbInstance: MySql2Database<typeof schema> | null = null
+export type DatabaseInstance = DrizzleD1Database<typeof schema>
 
 /**
- * Returns connection configuration from DATABASE_URL environment variable.
- * Returns empty string if not configured.
+ * Access the Cloudflare D1 database instance.
+ *
+ * In Cloudflare Pages / Workers runtime:
+ * The D1 database binding configured as "DB" in wrangler.toml is available
+ * under event.context.cloudflare.env.DB.
  */
-export function getDatabaseUrl(): string {
-  return process.env.DATABASE_URL || ''
-}
+export function useDrizzle(event?: H3Event): DatabaseInstance {
+  const cloudflareEnv = event?.context?.cloudflare?.env as { DB?: D1Database } | undefined
+  const d1 = cloudflareEnv?.DB
+    || (globalThis as unknown as { DB?: D1Database })?.DB
+    || (process.env as unknown as { DB?: D1Database })?.DB
 
-/**
- * Get or initialize the MySQL connection pool.
- */
-export function getDatabasePool(): mysql.Pool {
-  if (!pool) {
-    const connectionUri = getDatabaseUrl()
-    if (!connectionUri) {
-      throw new Error('DATABASE_URL environment variable is not defined in .env')
-    }
-    pool = mysql.createPool({
-      uri: connectionUri,
-      waitForConnections: true,
-      connectionLimit: 10,
-      queueLimit: 0,
-      enableKeepAlive: true,
-      keepAliveInitialDelay: 0,
-    })
+  if (d1) {
+    return drizzle(d1, { schema })
   }
-  return pool
+
+  throw new Error(
+    'Cloudflare D1 binding "DB" is not available. Please ensure your D1 database is bound to "DB" in wrangler.toml or the Cloudflare Dashboard.'
+  )
 }
 
 /**
- * Get or initialize the Drizzle ORM client.
+ * Convenience helper to get database instance.
  */
-export function getDatabase(): MySql2Database<typeof schema> {
-  if (!dbInstance) {
-    const activePool = getDatabasePool()
-    dbInstance = drizzle(activePool, { schema, mode: 'default' })
-  }
-  return dbInstance
+export function getDatabase(event?: H3Event): DatabaseInstance {
+  return useDrizzle(event)
 }
 
 /**
- * Test connectivity to the MySQL database.
- * Returns status and message without throwing unhandled exceptions.
+ * Test connectivity to Cloudflare D1 database.
  */
-export async function testDatabaseConnection(): Promise<{ ok: boolean; message: string }> {
+export async function testDatabaseConnection(event?: H3Event): Promise<{ ok: boolean; message: string }> {
   try {
-    const connectionUri = getDatabaseUrl()
-    if (!connectionUri) {
-      return {
-        ok: false,
-        message: 'Database connection failed: DATABASE_URL is not configured in .env',
-      }
-    }
-    const activePool = getDatabasePool()
-    const connection = await activePool.getConnection()
-    try {
-      await connection.ping()
-      return { ok: true, message: 'Database connection successful.' }
-    } finally {
-      connection.release()
-    }
+    const db = getDatabase(event)
+    await db.run('SELECT 1;')
+    return { ok: true, message: 'Cloudflare D1 database connection successful' }
   } catch (error: any) {
-    return {
-      ok: false,
-      message: `Database connection failed: ${error?.message || String(error)}`,
-    }
+    return { ok: false, message: error?.message || 'Failed to connect to Cloudflare D1' }
   }
 }
-
-/**
- * Gracefully close the MySQL connection pool (useful for shutdown and tests).
- */
-export async function closeDatabasePool(): Promise<void> {
-  if (pool) {
-    await pool.end()
-    pool = null
-    dbInstance = null
-  }
-}
-
-// Export db proxy for ergonomic direct usage
-export const db = new Proxy({} as MySql2Database<typeof schema>, {
-  get(_target, prop) {
-    const instance = getDatabase()
-    const value = Reflect.get(instance, prop)
-    return typeof value === 'function' ? value.bind(instance) : value
-  },
-})
-
-export { schema }

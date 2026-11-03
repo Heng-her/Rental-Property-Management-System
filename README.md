@@ -1,7 +1,7 @@
-﻿# SmartRent — Property & Rental Management System
+# SmartRent — Property & Rental Management System
 > ប្រព័ន្ធគ្រប់គ្រងការជួល និងអចលនទ្រព្យ (Multi-Tenant SaaS Foundation)
 
-SmartRent is an enterprise-grade Property & Rental Management platform built with Nuxt 4, Vue 3, TypeScript, Tailwind CSS, Drizzle ORM, and MySQL.
+SmartRent is an enterprise-grade Property & Rental Management platform built with Nuxt 4, Vue 3, TypeScript, Tailwind CSS, Drizzle ORM, and Cloudflare D1 (Serverless SQLite).
 
 ---
 
@@ -13,9 +13,10 @@ SmartRent is an enterprise-grade Property & Rental Management platform built wit
 | **Frontend** | [Vue 3](https://vuejs.org/) (v3.5+) | Reactive component framework (Composition API) |
 | **Language** | [TypeScript](https://www.typescriptlang.org/) (v5.8+) | End-to-end type safety |
 | **Styling** | [Tailwind CSS](https://tailwindcss.com/) (v3.4+) | Utility-first responsive styling via `@nuxtjs/tailwindcss` |
-| **Database** | [MySQL](https://www.mysql.com/) | Relational database storage |
-| **ORM** | [Drizzle ORM](https://orm.drizzle.team/) & `mysql2` | Type-safe SQL ORM and connection pooling |
-| **Migrations** | [Drizzle Kit](https://orm.drizzle.team/kit-docs/overview) | Database schema migrations and introspection |
+| **UI Components**| [shadcn-vue](https://www.shadcn-vue.com/) & [Reka UI](https://reka-ui.com/) | Accessible, customizable UI component system |
+| **Database** | [Cloudflare D1](https://developers.cloudflare.com/d1/) | Serverless edge SQLite database (Free Tier) |
+| **ORM** | [Drizzle ORM](https://orm.drizzle.team/) & `drizzle-orm/d1` | Type-safe SQL ORM for Cloudflare D1 |
+| **Migrations** | [Drizzle Kit](https://orm.drizzle.team/kit-docs/overview) & [Wrangler](https://developers.cloudflare.com/workers/wrangler/) | Schema migrations and Cloudflare database executions |
 | **Validation** | [Zod](https://zod.dev/) | Runtime and API request schema validation |
 | **Forms** | [VeeValidate](https://vee-validate.logaretm.com/) | Form validation with `@vee-validate/zod` |
 | **State & Fetch**| [@tanstack/vue-query](https://tanstack.com/query) | Async server-state caching and fetching |
@@ -38,8 +39,8 @@ SmartRent adopts a clean Nuxt 4 directory convention separating client, server, 
 │
 ├── server/                   # Nitro Server & Backend API Layer
 │   ├── api/                  # API route handlers (e.g., health.get.ts)
-│   ├── database/             # Drizzle client, pool configuration & schema
-│   │   ├── index.ts          # Reusable MySQL connection pool & Drizzle instance
+│   ├── database/             # Drizzle D1 client & schema
+│   │   ├── index.ts          # useDrizzle() D1 helper & database client
 │   │   └── schema/           # Schema definitions and exports
 │   │       └── index.ts
 │   ├── middleware/           # Server-side request middleware
@@ -71,7 +72,7 @@ SmartRent adopts a clean Nuxt 4 directory convention separating client, server, 
 ### 1. Prerequisites
 - **Node.js**: `v22.x` or later
 - **npm**: `v10.x` or later
-- **MySQL**: `v8.x` running locally or via Docker
+- **Cloudflare Wrangler**: Installed locally via npm (included in devDependencies)
 
 ### 2. Installation
 
@@ -81,25 +82,14 @@ Clone the repository and install all dependencies:
 npm install
 ```
 
-### 3. Environment Configuration
+### 3. Database Setup (Cloudflare D1)
 
-Copy the example environment configuration:
+SmartRent uses Cloudflare D1 (Serverless SQLite). In local development, Wrangler creates and manages the database automatically in `.wrangler/state/v3/d1`:
 
 ```bash
-# On Windows PowerShell
-Copy-Item .env.example .env
-
-# On Unix / Bash
-cp .env.example .env
+# Test local D1 connection
+npm run db:test
 ```
-
-Update `.env` with your MySQL database credentials:
-
-```env
-DATABASE_URL=mysql://<username>:<password>@<host>:3306/<database_name>
-```
-
-> **Security Note:** `.env` is ignored by Git and should never contain production secrets committed to version control.
 
 ---
 
@@ -108,21 +98,22 @@ DATABASE_URL=mysql://<username>:<password>@<host>:3306/<database_name>
 | Command | Description |
 |---|---|
 | `npm run dev` | Launch local development server at `http://localhost:3000` |
-| `npm run build` | Build the application for production (client & Nitro server) |
+| `npm run build` | Build the application for Cloudflare Pages (`dist/_worker.js`) |
 | `npm run preview` | Preview production build locally |
 | `npm run typecheck` | Run TypeScript validation (`vue-tsc --noEmit`) |
 | `npm run postinstall` | Generate Nuxt TypeScript definitions (`nuxt prepare`) |
 
 ---
 
-## 🗄️ Database & Drizzle Migration Commands
+## 🗄️ Database & Cloudflare D1 Migration Commands
 
 | Command | Description |
 |---|---|
+| `npm run db:test` | Test connection to local Cloudflare D1 database |
+| `npm run db:generate` | Generate SQL migration files from Drizzle schema into `./drizzle` |
+| `npm run db:migrate:local` | Apply migrations to local Wrangler D1 database |
+| `npm run db:migrate:remote` | Apply migrations to live Cloudflare D1 database on production |
 | `npm run db:check` | Validate Drizzle configuration and schema integrity |
-| `npm run db:generate` | Generate SQL migration files from Drizzle schema definitions |
-| `npm run db:migrate` | Apply pending migrations to the MySQL database |
-| `npm run db:push` | Synchronize schema directly to database (rapid development) |
 | `npm run db:studio` | Launch Drizzle Studio web GUI for database inspection |
 
 ---

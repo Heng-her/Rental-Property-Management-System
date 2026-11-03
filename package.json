@@ -11,8 +11,8 @@
     "postinstall": "nuxt prepare",
     "typecheck": "nuxt typecheck",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
-    "db:push": "drizzle-kit push",
+    "db:migrate:local": "wrangler d1 migrations apply smartrent-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply smartrent-db --remote",
     "db:check": "drizzle-kit check",
     "db:test": "tsx server/utils/test-db-connection.ts",
     "db:studio": "drizzle-kit studio"
@@ -27,7 +27,6 @@
     "date-fns": "^4.4.0",
     "drizzle-orm": "^0.45.4",
     "lucide-vue-next": "^1.0.0",
-    "mysql2": "^3.12.0",
     "nuxt": "^4.6.3",
     "reka-ui": "^2.11.0",
     "tailwind-merge": "^3.7.0",
@@ -38,6 +37,7 @@
     "zod": "^3.24.2"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261103.1",
     "@nuxtjs/i18n": "^10.6.0",
     "@nuxtjs/tailwindcss": "^6.14.0",
     "@types/node": "^22.13.10",
@@ -47,6 +47,7 @@
     "tailwindcss": "^3.4.17",
     "tsx": "^4.23.15",
     "typescript": "^5.8.2",
-    "vue-tsc": "^2.2.8"
+    "vue-tsc": "^2.2.8",
+    "wrangler": "^4.157.0"
   }
 }

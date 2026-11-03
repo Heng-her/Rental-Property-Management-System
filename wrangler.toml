@@ -1,0 +1,11 @@
+name = "smartrent"
+compatibility_date = "2025-07-15"
+compatibility_flags = ["nodejs_compat"]
+pages_build_output_dir = ".output/public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "smartrent-db"
+database_id = "smartrent-local-db"
+migrations_dir = "./drizzle"
+
