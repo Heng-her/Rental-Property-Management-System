@@ -20,6 +20,18 @@
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222.2 47.4% 11.2%;
 
+    /* Success (Active, Paid, Available) */
+    --success: 142.1 70.6% 40%;
+    --success-foreground: 0 0% 100%;
+
+    /* Warning (Pending, Partial, Expiring, Attention) */
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
+
+    /* Info (Draft, Reserved, Notes) */
+    --info: 199 89% 48%;
+    --info-foreground: 0 0% 100%;
+
     --muted: 210 40% 96.1%;
     --muted-foreground: 215.4 16.3% 46.9%;
 
@@ -51,6 +63,18 @@
 
     --secondary: 217.2 32.6% 17.5%;
     --secondary-foreground: 210 40% 98%;
+
+    /* Success Dark */
+    --success: 142.1 70.6% 45%;
+    --success-foreground: 0 0% 100%;
+
+    /* Warning Dark */
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
+
+    /* Info Dark */
+    --info: 199 89% 55%;
+    --info-foreground: 0 0% 100%;
 
     --muted: 217.2 32.6% 17.5%;
     --muted-foreground: 215 20.2% 65.1%;
