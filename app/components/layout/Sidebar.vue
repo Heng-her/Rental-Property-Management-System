@@ -17,7 +17,7 @@ import {
   PanelLeftOpen,
   ChevronsLeft,
   ChevronsRight
-} from 'lucide-vue-next'
+} from '@lucide/vue'
 import AppLogo from '~/components/ui/AppLogo.vue'
 
 const route = useRoute()

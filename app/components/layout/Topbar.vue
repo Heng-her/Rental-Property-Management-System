@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Menu, Bell, Search, Plus } from 'lucide-vue-next'
+import { Menu, Bell, Search, Plus } from '@lucide/vue'
 
 defineEmits<{
   (e: 'toggleSidebar'): void

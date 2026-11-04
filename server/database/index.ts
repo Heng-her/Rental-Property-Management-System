@@ -1,5 +1,6 @@
 import { drizzle, type DrizzleD1Database } from 'drizzle-orm/d1'
 import type { H3Event } from 'h3'
+import type { D1Database } from '@cloudflare/workers-types'
 import * as schema from './schema/index'
 
 export type DatabaseInstance = DrizzleD1Database<typeof schema>
