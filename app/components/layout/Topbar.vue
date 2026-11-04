@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { Menu, Bell, Search, Plus } from '@lucide/vue'
+import LanguageSelector from '~/components/layout/LanguageSelector.vue'
 
 defineEmits<{
   (e: 'toggleSidebar'): void
 }>()
 
-const { t, locale, setLocale } = useI18n()
+const { t, locale } = useI18n()
 
 const formattedDate = computed(() => {
   const lang = locale.value === 'kh' ? 'km-KH' : 'en-US'
@@ -63,35 +64,8 @@ const formattedDate = computed(() => {
         <span class="hidden sm:inline">{{ t('header.newProperty') }}</span>
       </NuxtLink>
 
-      <!-- Language Switcher (Right of Header) -->
-      <div class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-100/80 p-0.5 text-xs font-medium">
-        <button
-          type="button"
-          :class="[
-            'px-2 py-1 rounded-md text-xs font-semibold transition-all flex items-center gap-1',
-            locale === 'kh'
-              ? 'bg-white text-emerald-700 shadow-xs ring-1 ring-slate-200/50'
-              : 'text-slate-600 hover:text-slate-900'
-          ]"
-          @click="setLocale('kh')"
-        >
-          <span>🇰🇭</span>
-          <span>KH</span>
-        </button>
-        <button
-          type="button"
-          :class="[
-            'px-2 py-1 rounded-md text-xs font-semibold transition-all flex items-center gap-1',
-            locale === 'en'
-              ? 'bg-white text-emerald-700 shadow-xs ring-1 ring-slate-200/50'
-              : 'text-slate-600 hover:text-slate-900'
-          ]"
-          @click="setLocale('en')"
-        >
-          <span>🇬🇧</span>
-          <span>EN</span>
-        </button>
-      </div>
+      <!-- Language Switcher (Popover) -->
+      <LanguageSelector align="end" />
 
       <!-- Notification button -->
       <button class="relative rounded-lg p-2 text-slate-500 hover:bg-slate-100 transition">

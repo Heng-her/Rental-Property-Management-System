@@ -19,6 +19,12 @@
     "title": "SmartRent Operations",
     "search": "Search properties, rooms, tenants...",
     "newProperty": "New Property"
+  },
+  "language": {
+    "select": "Select Language",
+    "khmer": "ភាសាខ្មែរ",
+    "english": "English",
+    "kh": "KH",
+    "en": "EN"
   }
 }
-

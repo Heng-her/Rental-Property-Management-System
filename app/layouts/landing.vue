@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AppLogo from '~/components/ui/AppLogo.vue'
+import LanguageSelector from '~/components/layout/LanguageSelector.vue'
 </script>
 
 <template>
@@ -8,7 +9,9 @@ import AppLogo from '~/components/ui/AppLogo.vue'
       <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
         <AppLogo size="md" show-text to="/" />
 
-        <nav class="flex items-center gap-4">
+        <nav class="flex items-center gap-3 sm:gap-4">
+          <LanguageSelector align="end" />
+
           <NuxtLink
             to="/login"
             class="text-sm font-medium text-slate-600 hover:text-slate-900 transition"
@@ -36,4 +39,3 @@ import AppLogo from '~/components/ui/AppLogo.vue'
     </footer>
   </div>
 </template>
-
