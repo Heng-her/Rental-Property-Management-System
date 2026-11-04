@@ -8,18 +8,14 @@ import {
   MapPin,
   Grid,
   List,
-  ChevronRight,
-  Edit,
-  Trash2,
   CheckCircle2,
-  AlertTriangle,
   Zap,
   Droplets,
   Layers,
+  Gauge,
 } from '@lucide/vue'
 import AppSelect from '~/components/ui/AppSelect.vue'
 import AppTabs, { type TabItem } from '~/components/ui/AppTabs.vue'
-import Badge from '~/components/ui/badge/Badge.vue'
 import Button from '~/components/ui/button/Button.vue'
 import Input from '~/components/ui/input/Input.vue'
 import RoomList, { type RoomItem } from '~/components/properties/RoomList.vue'
@@ -65,8 +61,54 @@ function showToast(message: string) {
   }, 3000)
 }
 
-// Active Tab State
-const activeTab = ref<'rooms' | 'floors' | 'meters' | 'details'>('rooms')
+// Active Tab State with URL Query Synchronization (?tab=rooms, floors, meters, details)
+type PropertyTab = 'rooms' | 'floors' | 'meters' | 'details'
+
+const TAB_ALIASES: Record<string, PropertyTab> = {
+  rooms: 'rooms',
+  room: 'rooms',
+  floors: 'floors',
+  floor: 'floors',
+  meters: 'meters',
+  meter: 'meters',
+  metter: 'meters',
+  metters: 'meters',
+  details: 'details',
+  detail: 'details'
+}
+
+function resolveTabFromQuery(queryVal: unknown): PropertyTab {
+  if (typeof queryVal === 'string') {
+    const key = queryVal.trim().toLowerCase()
+    if (TAB_ALIASES[key]) return TAB_ALIASES[key]
+  }
+  return 'rooms'
+}
+
+const activeTab = ref<PropertyTab>(resolveTabFromQuery(route.query.tab))
+
+// Sync URL query when activeTab changes
+watch(activeTab, (newTab) => {
+  if (route.query.tab !== newTab) {
+    router.replace({
+      query: {
+        ...route.query,
+        tab: newTab
+      }
+    })
+  }
+})
+
+// Sync activeTab when URL query changes (e.g. Browser Back/Forward navigation)
+watch(
+  () => route.query.tab,
+  (newQuery) => {
+    const resolved = resolveTabFromQuery(newQuery)
+    if (resolved !== activeTab.value) {
+      activeTab.value = resolved
+    }
+  }
+)
 
 // Rooms Data for this Property
 const rooms = ref<RoomItem[]>([
@@ -79,6 +121,7 @@ const rooms = ref<RoomItem[]>([
     price: 250,
     status: 'Occupied',
     statusLabelKh: 'ជួលរួច',
+    imageUrl: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=600&q=80',
     tenantName: 'ចាន់ សុខា (Chan Sokha)',
     tenantPhone: '098 765 432',
     contractEndDate: '31/12/2026',
@@ -94,6 +137,7 @@ const rooms = ref<RoomItem[]>([
     price: 320,
     status: 'Occupied',
     statusLabelKh: 'ជួលរួច',
+    imageUrl: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=600&q=80',
     tenantName: 'គង់ វណ្ណៈ (Kong Vannak)',
     tenantPhone: '017 112 233',
     contractEndDate: '15/08/2026',
@@ -133,6 +177,7 @@ const rooms = ref<RoomItem[]>([
     price: 260,
     status: 'Occupied',
     statusLabelKh: 'ជួលរួច',
+    imageUrl: 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=600&q=80',
     tenantName: 'សេង ពិសិដ្ឋ (Seng Piseth)',
     tenantPhone: '085 445 566',
     contractEndDate: '30/11/2026',
@@ -148,6 +193,7 @@ const rooms = ref<RoomItem[]>([
     price: 450,
     status: 'Occupied',
     statusLabelKh: 'ជួលរួច',
+    imageUrl: 'https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&w=600&q=80',
     tenantName: 'ម៉ៅ វល័ក្ខ (Mao Vorleak)',
     tenantPhone: '010 998 877',
     contractEndDate: '28/02/2027',
@@ -190,6 +236,7 @@ const rooms = ref<RoomItem[]>([
     price: 270,
     status: 'Occupied',
     statusLabelKh: 'ជួលរួច',
+    imageUrl: 'https://images.unsplash.com/photo-1540518614846-7ede433c4ef4?auto=format&fit=crop&w=600&q=80',
     tenantName: 'អ៊ុំ សារ៉ាត (Oum Sarath)',
     tenantPhone: '070 556 677',
     contractEndDate: '15/10/2026',
@@ -232,6 +279,7 @@ const rooms = ref<RoomItem[]>([
     price: 600,
     status: 'Occupied',
     statusLabelKh: 'ជួលរួច',
+    imageUrl: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=600&q=80',
     tenantName: 'លោក John Miller',
     tenantPhone: '081 223 344',
     contractEndDate: '31/01/2027',
@@ -280,7 +328,7 @@ const propertyTabs = computed<TabItem[]>(() => [
   {
     value: 'meters',
     label: 'កុងទ័រមេទឹកភ្លើង (Master Meters)',
-    icon: Zap
+    icon: Gauge
   },
   {
     value: 'details',
@@ -356,7 +404,8 @@ function handleSaveRoom(payload: { data: RoomFormData; isEdit: boolean }) {
           updated.status = data.status
           updated.statusLabelKh = data.status === 'Available' ? 'ទំនេរ' :
             data.status === 'Occupied' ? 'ជួលរួច' :
-              data.status === 'Reserved' ? 'កក់ទុក' : 'កំពុងជួសជុល'
+              data.status === 'Reserved' ? 'កក់ទុក' :
+                data.status === 'Overdue' ? 'ហួសកំណត់' : 'កំពុងជួសជុល'
         }
       }
       showToast('បានធ្វើបច្ចុប្បន្នភាពបន្ទប់ជោគជ័យ!')
@@ -372,7 +421,8 @@ function handleSaveRoom(payload: { data: RoomFormData; isEdit: boolean }) {
       status: data.status || 'Available',
       statusLabelKh: data.status === 'Occupied' ? 'ជួលរួច' :
         data.status === 'Reserved' ? 'កក់ទុក' :
-          data.status === 'Maintenance' ? 'កំពុងជួសជុល' : 'ទំនេរ',
+          data.status === 'Overdue' ? 'ហួសកំណត់' :
+            data.status === 'Maintenance' ? 'កំពុងជួសជុល' : 'ទំនេរ',
       electricityReading: 0,
       waterReading: 0
     })
@@ -458,18 +508,17 @@ function handleConfirmDeleteRoom() {
             <div class="text-xs font-semibold text-slate-500 uppercase tracking-wide">បន្ទប់សរុប</div>
             <div class="text-xl sm:text-2xl font-bold text-slate-900 mt-0.5">{{ rooms.length }}</div>
           </div>
-          <div class="rounded-xl border border-sky-100 bg-sky-50/60 p-3 text-center min-w-28">
-            <div class="text-xs font-semibold text-sky-700 uppercase tracking-wide">ជួលរួច</div>
-            <div class="text-xl sm:text-2xl font-bold text-sky-700 mt-0.5">{{ occupiedCount }}</div>
-          </div>
           <div class="rounded-xl border border-emerald-100 bg-emerald-50/60 p-3 text-center min-w-28">
-            <div class="text-xs font-semibold text-emerald-700 uppercase tracking-wide">ទំនេរ</div>
-            <div class="text-xl sm:text-2xl font-bold text-emerald-700 mt-0.5">{{ availableCount }}</div>
+            <div class="text-xs font-semibold text-emerald-700 uppercase tracking-wide">ជួលរួច (Occupied)</div>
+            <div class="text-xl sm:text-2xl font-bold text-emerald-700 mt-0.5">{{ occupiedCount }}</div>
           </div>
-          <div class="rounded-xl border border-amber-100 bg-amber-50/60 p-3 text-center min-w-28">
-            <div class="text-xs font-semibold text-amber-700 uppercase tracking-wide">កក់ / ជួសជុល</div>
-            <div class="text-xl sm:text-2xl font-bold text-amber-700 mt-0.5">{{ reservedCount + maintenanceCount }}
-            </div>
+          <div class="rounded-xl border border-blue-100 bg-blue-50/60 p-3 text-center min-w-28">
+            <div class="text-xs font-semibold text-blue-700 uppercase tracking-wide">ទំនេរ (Available)</div>
+            <div class="text-xl sm:text-2xl font-bold text-blue-700 mt-0.5">{{ availableCount }}</div>
+          </div>
+          <div class="rounded-xl border border-purple-100 bg-purple-50/60 p-3 text-center min-w-28">
+            <div class="text-xs font-semibold text-purple-700 uppercase tracking-wide">កក់ទុក (Reserved)</div>
+            <div class="text-xl sm:text-2xl font-bold text-purple-700 mt-0.5">{{ reservedCount }}</div>
           </div>
         </div>
       </div>
@@ -507,6 +556,7 @@ function handleConfirmDeleteRoom() {
                 { id: 'All', label: 'ទាំងអស់' },
                 { id: 'Available', label: 'ទំនេរ' },
                 { id: 'Occupied', label: 'ជួលរួច' },
+                { id: 'Reserved', label: 'កក់ទុក' },
                 { id: 'Maintenance', label: 'ជួសជុល' }
               ]" :key="st.id" type="button" variant="ghost" size="xs" :class="[
                 'h-8 px-3 rounded-lg text-xs sm:text-sm font-medium transition shrink-0',
@@ -536,7 +586,7 @@ function handleConfirmDeleteRoom() {
 
       <!-- Room List Component (Grid & Table View) -->
       <RoomList :rooms="filteredRooms" :property-id="property.id" :view-mode="roomViewMode" @edit="openEditRoomModal"
-        @delete="openDeleteRoomModal" />
+        @delete="openDeleteRoomModal" @copied="showToast($event)" />
     </div>
 
     <!-- TAB 2: FLOORS & LAYOUT -->

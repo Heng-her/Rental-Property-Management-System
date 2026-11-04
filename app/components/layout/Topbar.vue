@@ -50,13 +50,6 @@ const formattedDate = computed(() => {
           class="w-56 lg:w-64 rounded-lg border border-slate-200 bg-slate-50 pl-9 pr-4 py-2 text-xs text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none transition" />
       </div>
 
-      <!-- New Property Button -->
-      <NuxtLink to="/properties?view=list"
-        class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700 transition">
-        <Plus class="h-4 w-4" />
-        <span class="hidden sm:inline">{{ t('header.newProperty') }}</span>
-      </NuxtLink>
-
       <!-- Language Switcher (Popover) -->
       <LanguageSelector align="end" />
 

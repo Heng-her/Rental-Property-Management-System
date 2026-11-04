@@ -19,7 +19,7 @@ export interface RoomFormData {
   type: string
   areaM2: number
   price: number
-  status?: 'Available' | 'Occupied' | 'Reserved' | 'Maintenance'
+  status?: 'Available' | 'Occupied' | 'Reserved' | 'Maintenance' | 'Overdue'
 }
 
 const props = withDefaults(
@@ -165,6 +165,7 @@ function handleSubmit() {
               { label: 'ទំនេរ (Available)', value: 'Available' },
               { label: 'ជួលរួច (Occupied)', value: 'Occupied' },
               { label: 'កក់ទុក (Reserved)', value: 'Reserved' },
+              { label: 'ហួសកំណត់ (Overdue)', value: 'Overdue' },
               { label: 'កំពុងជួសជុល (Maintenance)', value: 'Maintenance' }
             ]" size="sm" />
           </div>

@@ -234,7 +234,7 @@ watch(() => route.query.view, () => {
     <!-- Top Bar: Title & Right Action -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
 
-      <div class="flex items-center justify-between gap-3">
+      <div class="flex items-center justify-between w-full gap-3">
         <!-- Search by Location -->
         <div class="relative w-72 sm:w-64">
           <Input v-model="searchQuery" type="text" placeholder="Search by Location"
