@@ -44,7 +44,6 @@ const property = ref({
   id: propertyId.value,
   name: 'Sunrise Luxury Apartment',
   nameEn: 'Sunrise Luxury Apartment',
-  typeLabelKh: 'អាផាតមិនជួល',
   address: 'ផ្លូវ 315, សង្កាត់បឹងកក់ ២, ខណ្ឌទួលគោក, រាជធានីភ្នំពេញ',
   ownerName: 'លោក សុខ ជា (Sok Chea)',
   ownerPhone: '012 888 999',
@@ -436,13 +435,6 @@ function handleConfirmDeleteRoom() {
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <!-- Property Info Left -->
         <div class="space-y-2.5">
-          <div class="flex flex-wrap items-center gap-2">
-            <span
-              class="rounded-lg bg-emerald-50 px-2.5 py-1 text-xs sm:text-sm font-bold text-emerald-700 ring-1 ring-emerald-600/20">
-              {{ property.typeLabelKh }}
-            </span>
-            <span class="text-xs text-slate-400 font-mono">ID: {{ property.id }}</span>
-          </div>
 
           <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
             {{ property.name }}
@@ -454,11 +446,8 @@ function handleConfirmDeleteRoom() {
               <span>{{ property.address }}</span>
             </div>
             <div class="flex items-center gap-1.5">
-              <img
-                src="~/assets/icon/rental-profile.png"
-                alt="Owner Profile"
-                class="h-4 w-4 shrink-0 rounded-full object-cover"
-              />
+              <img src="~/assets/icon/rental-profile.png" alt="Owner Profile"
+                class="h-4 w-4 shrink-0 rounded-full object-cover" />
               <span>ម្ចាស់៖ {{ property.ownerName }} ({{ property.ownerPhone }})</span>
             </div>
           </div>
