@@ -41,6 +41,7 @@ Follow these principles throughout the project:
 11. Handle loading, error, empty, and success states.
 12. Avoid implementing features outside the requested scope without discussion.
 13. Strict No-Mocking Rule for API and Backend: Never use mock fallback data or dummy credentials for database connections or API endpoints. If database bindings (e.g., Cloudflare D1 binding "DB") are missing, fail cleanly with clear errors without falling back to mock strings or fake records. Mock data is strictly restricted to isolated, pure UI component layout prototyping; when fetching from or implementing APIs, all mock return data must be completely removed.
+14. Strict UI Component & Library Reuse Principle (Always Use Existing UI Components & Reka UI): Never write raw native HTML elements (such as raw <button>, native <select>, or custom inline modal divs) or rebuild UI from scratch when components exist in ~/components/ui (such as Button, AppSelect, AppTabs, Dialog, Popover, Table, Badge, Card) or when headless primitives from reka-ui can be utilized. Always prioritize calling project UI library components.
 
 ## 3. UI/UX Development Rules
 
@@ -69,6 +70,72 @@ However:
 - Ensure responsive behavior on desktop, tablet, and mobile.
 
 If the project already contains a UI design system, follow the existing implementation instead of replacing it.
+
+### 3.1 Strict UI Component & Library Reuse Standards (វិធានតឹងរ៉ឹង៖ ត្រូវប្រើ Reusable Components & UI Library ជានិច្ច ហាម Rebuild UI ដោយប្រើ Raw Native HTML)
+
+The project includes an established, high-quality UI component library in `~/components/ui` built on top of **`reka-ui`**, **Tailwind CSS**, **`@lucide/vue`**, and **`class-variance-authority`**.
+
+Whenever creating, modifying, or refactoring ANY user interface in SmartRent, **YOU MUST ALWAYS USE THESE UI COMPONENTS**. Never write raw native HTML elements or reinvent styling from scratch when an equivalent component exists.
+
+| UI Pattern | Project Component | Location | Never Use (Forbidden) |
+| :--- | :--- | :--- | :--- |
+| **Buttons** | `<Button>` / `<AppButton>` | `~/components/ui/button/Button.vue` | Raw `<button>` with inline Tailwind classes |
+| **Badges & Status Tags** | `<Badge>` | `~/components/ui/badge/Badge.vue` | Raw `<span class="rounded-full bg-...">` |
+| **Cards & Containers** | `<Card>`, `<CardHeader>`, `<CardTitle>`, `<CardDescription>`, `<CardContent>`, `<CardFooter>` | `~/components/ui/card/` | Ad-hoc card containers where standard card structure applies |
+| **Dialogs & Modals** | `<Dialog>`, `<DialogContent>`, `<DialogHeader>`, `<DialogTitle>`, `<DialogDescription>`, `<DialogFooter>` | `~/components/ui/dialog/` | Raw inline modal divs, native `<dialog>` |
+| **Dropdown Menus** | `<DropdownMenu>`, `<DropdownMenuTrigger>`, `<DropdownMenuContent>`, `<DropdownMenuItem>`, `<DropdownMenuSeparator>` | `~/components/ui/dropdown-menu/` | Custom dropdown menus made with raw `<div>` and click listeners |
+| **Inputs** | `<Input>` | `~/components/ui/input/Input.vue` | Raw `<input>` tags missing standard design tokens |
+| **Popovers** | `<Popover>`, `<PopoverTrigger>`, `<PopoverContent>` | `~/components/ui/popover/` | Custom floating popups or tooltips with absolute positioning |
+| **Selects & Pickers** | `<AppSelect>`, `<Select>`, `<SelectTrigger>`, `<SelectContent>`, `<SelectItem>` | `~/components/ui/AppSelect.vue`, `~/components/ui/select/` | Raw native `<select>` element |
+| **Tables** | `<Table>`, `<TableHeader>`, `<TableBody>`, `<TableRow>`, `<TableHead>`, `<TableCell>`, `<TableEmpty>` | `~/components/ui/table/` | Raw `<table>`, `<thead>`, `<tbody>`, `<tr>`, `<th>`, `<td>` with ad-hoc classes |
+| **Navigation Tabs** | `<AppTabs>` | `~/components/ui/AppTabs.vue` | Manual rows of `<button>` tags with ternary classes |
+
+**STRICT COMPONENT RULES:**
+
+1. **Buttons — NEVER use native `<button>`:**
+   - ALWAYS import and use `<Button>` (or `<AppButton>`) from `~/components/ui/button/Button.vue`.
+   - Built-in variants: `variant="primary" | "secondary" | "outline" | "ghost" | "link" | "destructive" | "danger" | "subtle-primary" | "subtle-destructive" | "subtle-secondary"`.
+   - Built-in sizes: `size="xs" | "sm" | "md" | "icon-xs" | "icon-sm" | "icon"`.
+   - Built-in props: `:loading="boolean"`, `:disabled="boolean"`, `:icon="LucideIcon"`.
+
+2. **Badges — NEVER write custom status spans:**
+   - ALWAYS use `<Badge>` for status labels (e.g. Occupied, Available, Paid, Pending, Reserved, Maintenance).
+   - Solid variants: `variant="default" | "secondary" | "destructive" | "success" | "warning" | "info"`.
+   - Outline variants: `variant="outlineSuccess" | "outlineWarning" | "outlineDestructive" | "outlineInfo" | "outline"`.
+
+3. **Cards — NEVER write ad-hoc card shells:**
+   - Use `<Card>`, `<CardHeader>`, `<CardTitle>`, `<CardDescription>`, `<CardContent>`, `<CardFooter>` for self-contained UI blocks, dashboard widgets, and summary cards.
+
+4. **Dialogs & Modals — ALWAYS use Shadcn Dialog Primitives & Modular Components:**
+   - ALWAYS use the unified Dialog primitives from `~/components/ui/dialog/` (`Dialog`, `DialogContent`, `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter`).
+   - Extract page-specific dialogs (forms, detailed previews, confirmation prompts) into dedicated reusable components in `~/components/<module>/` (e.g. `PropertyDialog.vue`, `PropertyEditDialog.vue`, `RoomDialog.vue`, `RoomInvoiceDialog.vue`, `DeleteConfirmDialog.vue`).
+   - NEVER duplicate modal markup for "Add" and "Edit" of the same entity. Consolidate them into a single dual-mode dialog using `isEdit` conditional behavior.
+   - Never write inline modals larger than 10 lines directly in page files.
+
+5. **Dropdown Menus — NEVER use manual click-toggle divs:**
+   - ALWAYS use `<DropdownMenu>`, `<DropdownMenuTrigger>`, `<DropdownMenuContent>`, `<DropdownMenuItem>`, `<DropdownMenuSeparator>` from `~/components/ui/dropdown-menu/`.
+
+6. **Inputs — ALWAYS use `<Input>`:**
+   - ALWAYS use `<Input>` from `~/components/ui/input/Input.vue` for text, search, and number fields.
+
+7. **Popovers — ALWAYS use `<Popover>`:**
+   - ALWAYS use `<Popover>`, `<PopoverTrigger>`, `<PopoverContent>` from `~/components/ui/popover/` for interactive floating panels.
+
+8. **Selects & Dropdowns — NEVER use native `<select>`:**
+   - ALWAYS use `<AppSelect>` from `~/components/ui/AppSelect.vue` or `~/components/ui/select/`.
+
+9. **Tables — NEVER write raw `<table>` with inline Tailwind:**
+   - ALWAYS use `<Table>`, `<TableHeader>`, `<TableBody>`, `<TableRow>`, `<TableHead>`, `<TableCell>`, `<TableEmpty>` from `~/components/ui/table/`.
+
+10. **Navigation Tabs — ALWAYS use `<AppTabs>`:**
+    - ALWAYS use `<AppTabs>` from `~/components/ui/AppTabs.vue` with `:items="tabItems"` and `v-model="activeTab"`.
+
+11. **Headless Primitives — ALWAYS Leverage `reka-ui`:**
+    - The project is built on `reka-ui`.
+    - For all complex interactive patterns (DropdownMenu, Popover, Combobox, Accordion, Tooltip, Dialog, Tabs, Collapsible), always utilize `reka-ui` headless primitives instead of writing custom DOM listeners or reinventing the wheel.
+
+12. **Icons — ALWAYS use `@lucide/vue`:**
+    - Use standard Lucide Vue icons consistently with appropriate sizing (`h-3.5 w-3.5`, `h-4 w-4`).
 
 ## 4. Core System Modules
 
@@ -690,6 +757,7 @@ During implementation:
 - Add appropriate validation.
 - Preserve existing working functionality.
 - Never use mock fallback data or fake API return data; real APIs must connect to actual backend services and never return mock data (mock data is strictly permitted for pure UI prototyping only).
+- Strict UI Component First: ALWAYS inspect ~/components/ui and ~/components/<module>/ before creating or styling any UI. Never write raw <button> or native <select>. Always use <Button>, <AppSelect>, <AppTabs>, <Dialog>, and reka-ui primitives.
 
 After implementation:
 

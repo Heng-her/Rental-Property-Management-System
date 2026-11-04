@@ -76,52 +76,41 @@ function handleValueChange(val: any) {
 const sizeClasses = computed(() => {
   switch (props.size) {
     case 'sm':
-      return 'h-8 text-xs rounded-xl px-2.5 py-1'
+      return 'h-9 text-xs rounded-xl px-3 py-1.5'
     case 'lg':
       return 'h-11 text-sm rounded-xl px-4 py-2.5'
     case 'md':
     default:
-      return 'h-9 text-xs sm:text-sm rounded-xl px-3 py-1.5'
+      return 'h-9.5 text-xs sm:text-sm rounded-xl px-3.5 py-2'
   }
 })
 </script>
 
 <template>
   <Select :model-value="stringValue" :disabled="disabled" @update:model-value="handleValueChange">
-    <SelectTrigger
-      :class="
-        cn(
-          'w-full bg-white border border-slate-200 text-slate-800 shadow-2xs hover:bg-slate-50/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/30 transition-all font-medium',
-          sizeClasses,
-          triggerClass
-        )
-      "
-    >
-      <div class="flex items-center gap-1.5 truncate text-left">
+    <SelectTrigger :class="cn(
+      'w-full bg-white border border-slate-200 text-slate-800 shadow-2xs hover:bg-slate-50/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/30 transition-all font-medium',
+      sizeClasses,
+      triggerClass
+    )
+      ">
+      <div class="flex items-center gap-1.5 truncate text-left w-full py-0.5 leading-normal">
         <span v-if="prefix" class="font-normal text-slate-400 shrink-0 text-xs">
           {{ prefix }}
         </span>
-        <SelectValue :placeholder="placeholder" />
+        <SelectValue :placeholder="placeholder" class="truncate leading-normal" />
       </div>
     </SelectTrigger>
 
-    <SelectContent
-      :class="
-        cn(
-          'rounded-xl border border-slate-200 bg-white p-1 text-slate-800 shadow-lg min-w-[8rem] z-50',
-          contentClass
-        )
-      "
-    >
+    <SelectContent :class="cn(
+      'rounded-xl border border-slate-200 bg-white p-1 text-slate-800 shadow-lg min-w-[8rem] z-50',
+      contentClass
+    )
+      ">
       <SelectGroup>
         <slot>
-          <SelectItem
-            v-for="opt in normalizedOptions"
-            :key="opt.value"
-            :value="opt.value"
-            :disabled="opt.disabled"
-            class="rounded-lg text-xs font-medium py-1.5 pl-7 pr-3 cursor-pointer hover:bg-emerald-50 hover:text-emerald-700 focus:bg-emerald-50 focus:text-emerald-700 transition-colors"
-          >
+          <SelectItem v-for="opt in normalizedOptions" :key="opt.value" :value="opt.value" :disabled="opt.disabled"
+            class="rounded-lg text-xs font-medium py-1.5 pl-7 pr-3 cursor-pointer hover:bg-emerald-50 hover:text-emerald-700 focus:bg-emerald-50 focus:text-emerald-700 transition-colors">
             <slot name="option" :option="opt">
               <div class="flex flex-col">
                 <span>{{ opt.label }}</span>

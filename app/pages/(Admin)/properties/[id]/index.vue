@@ -19,6 +19,22 @@ import {
   Layers,
 } from '@lucide/vue'
 import AppSelect from '~/components/ui/AppSelect.vue'
+import AppTabs, { type TabItem } from '~/components/ui/AppTabs.vue'
+import Badge from '~/components/ui/badge/Badge.vue'
+import Button from '~/components/ui/button/Button.vue'
+import Input from '~/components/ui/input/Input.vue'
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+  TableEmpty
+} from '~/components/ui/table'
+import RoomDialog, { type RoomFormData } from '~/components/properties/RoomDialog.vue'
+import DeleteConfirmDialog from '~/components/properties/DeleteConfirmDialog.vue'
+import PropertyEditDialog, { type PropertyEditFormData } from '~/components/properties/PropertyEditDialog.vue'
 
 definePageMeta({
   layout: 'admin'
@@ -273,33 +289,47 @@ const availableCount = computed(() => rooms.value.filter(r => r.status === 'Avai
 const reservedCount = computed(() => rooms.value.filter(r => r.status === 'Reserved').length)
 const maintenanceCount = computed(() => rooms.value.filter(r => r.status === 'Maintenance').length)
 
+// Navigation Tabs Configuration
+const propertyTabs = computed<TabItem[]>(() => [
+  {
+    value: 'rooms',
+    label: 'បន្ទប់ទាំងអស់ (Rooms & Units)',
+    icon: DoorOpen,
+    badge: rooms.value.length
+  },
+  {
+    value: 'floors',
+    label: 'ជាន់ និងប្លង់អគារ (Floors)',
+    icon: Layers,
+    badge: property.value.floorsCount
+  },
+  {
+    value: 'meters',
+    label: 'កុងទ័រមេទឹកភ្លើង (Master Meters)',
+    icon: Zap
+  },
+  {
+    value: 'details',
+    label: 'ព័ត៌មានទូទៅ (Property Details)',
+    icon: Building2
+  }
+])
+
 // ==================== PROPERTY UPDATE & DELETE ====================
 const isEditPropertyModalOpen = ref(false)
-const editPropertyForm = ref({
-  name: '',
-  address: '',
-  ownerName: '',
-  ownerPhone: '',
-  floorsCount: 4
-})
 
 function openEditPropertyModal() {
-  editPropertyForm.value = {
-    name: property.value.name,
-    address: property.value.address,
-    ownerName: property.value.ownerName,
-    ownerPhone: property.value.ownerPhone,
-    floorsCount: property.value.floorsCount
-  }
   isEditPropertyModalOpen.value = true
 }
 
-function handleUpdateProperty() {
-  property.value.name = editPropertyForm.value.name
-  property.value.address = editPropertyForm.value.address
-  property.value.ownerName = editPropertyForm.value.ownerName
-  property.value.ownerPhone = editPropertyForm.value.ownerPhone
-  property.value.floorsCount = Number(editPropertyForm.value.floorsCount) || 1
+function handleUpdateProperty(data: PropertyEditFormData) {
+  property.value.name = data.name
+  property.value.address = data.address
+  property.value.ownerName = data.ownerName
+  property.value.ownerPhone = data.ownerPhone
+  if (data.floorsCount) {
+    property.value.floorsCount = Number(data.floorsCount)
+  }
   isEditPropertyModalOpen.value = false
   showToast('បានកែប្រែព័ត៌មានអចលនទ្រព្យជោគជ័យ!')
 }
@@ -313,65 +343,17 @@ function handleConfirmDeleteProperty() {
   }, 500)
 }
 
-// ==================== ROOM CREATE, UPDATE & DELETE ====================
-const isAddRoomModalOpen = ref(false)
-const newRoomForm = ref({
-  roomNumber: '',
-  floor: 1,
-  type: 'Studio',
-  areaM2: 32,
-  price: 250
-})
+// ==================== ROOM CREATE & UPDATE (REUSABLE ROOM DIALOG) ====================
+const isRoomDialogOpen = ref(false)
+const selectedRoom = ref<RoomFormData | null>(null)
 
-function handleAddRoom() {
-  if (!newRoomForm.value.roomNumber.trim()) return
-
-  rooms.value.push({
-    id: `room-${Date.now().toString().slice(-4)}`,
-    roomNumber: newRoomForm.value.roomNumber.toUpperCase(),
-    floor: Number(newRoomForm.value.floor),
-    type: newRoomForm.value.type,
-    areaM2: Number(newRoomForm.value.areaM2) || 30,
-    price: Number(newRoomForm.value.price) || 200,
-    status: 'Available',
-    statusLabelKh: 'ទំនេរ',
-    electricityReading: 0,
-    waterReading: 0
-  })
-
-  newRoomForm.value = {
-    roomNumber: '',
-    floor: 1,
-    type: 'Studio',
-    areaM2: 32,
-    price: 250
-  }
-  isAddRoomModalOpen.value = false
-  showToast('បានបន្ថែមបន្ទប់ថ្មីជោគជ័យ!')
+function openAddRoomModal() {
+  selectedRoom.value = null
+  isRoomDialogOpen.value = true
 }
 
-// Edit Room
-const isEditRoomModalOpen = ref(false)
-const editRoomForm = ref<{
-  id: string
-  roomNumber: string
-  floor: number
-  type: string
-  areaM2: number
-  price: number
-  status: 'Available' | 'Occupied' | 'Reserved' | 'Maintenance'
-}>({
-  id: '',
-  roomNumber: '',
-  floor: 1,
-  type: 'Studio',
-  areaM2: 32,
-  price: 250,
-  status: 'Available'
-})
-
 function openEditRoomModal(room: RoomItem) {
-  editRoomForm.value = {
+  selectedRoom.value = {
     id: room.id,
     roomNumber: room.roomNumber,
     floor: room.floor,
@@ -380,27 +362,50 @@ function openEditRoomModal(room: RoomItem) {
     price: room.price,
     status: room.status
   }
-  isEditRoomModalOpen.value = true
+  isRoomDialogOpen.value = true
 }
 
-function handleUpdateRoom() {
-  const index = rooms.value.findIndex(r => r.id === editRoomForm.value.id)
-  if (index !== -1) {
-    const updated = rooms.value[index]
-    if (updated) {
-      updated.roomNumber = editRoomForm.value.roomNumber.toUpperCase()
-      updated.floor = Number(editRoomForm.value.floor)
-      updated.type = editRoomForm.value.type
-      updated.areaM2 = Number(editRoomForm.value.areaM2)
-      updated.price = Number(editRoomForm.value.price)
-      updated.status = editRoomForm.value.status
-      updated.statusLabelKh = editRoomForm.value.status === 'Available' ? 'ទំនេរ' :
-        editRoomForm.value.status === 'Occupied' ? 'ជួលរួច' :
-          editRoomForm.value.status === 'Reserved' ? 'កក់ទុក' : 'កំពុងជួសជុល'
+function handleSaveRoom(payload: { data: RoomFormData; isEdit: boolean }) {
+  const { data, isEdit } = payload
+
+  if (isEdit && data.id) {
+    const index = rooms.value.findIndex(r => r.id === data.id)
+    if (index !== -1) {
+      const updated = rooms.value[index]
+      if (updated) {
+        updated.roomNumber = data.roomNumber.toUpperCase()
+        updated.floor = Number(data.floor)
+        updated.type = data.type
+        updated.areaM2 = Number(data.areaM2)
+        updated.price = Number(data.price)
+        if (data.status) {
+          updated.status = data.status
+          updated.statusLabelKh = data.status === 'Available' ? 'ទំនេរ' :
+            data.status === 'Occupied' ? 'ជួលរួច' :
+              data.status === 'Reserved' ? 'កក់ទុក' : 'កំពុងជួសជុល'
+        }
+      }
+      showToast('បានធ្វើបច្ចុប្បន្នភាពបន្ទប់ជោគជ័យ!')
     }
-    isEditRoomModalOpen.value = false
-    showToast('បានធ្វើបច្ចុប្បន្នភាពបន្ទប់ជោគជ័យ!')
+  } else {
+    rooms.value.push({
+      id: `room-${Date.now().toString().slice(-4)}`,
+      roomNumber: data.roomNumber.toUpperCase(),
+      floor: Number(data.floor),
+      type: data.type,
+      areaM2: Number(data.areaM2) || 30,
+      price: Number(data.price) || 200,
+      status: data.status || 'Available',
+      statusLabelKh: data.status === 'Occupied' ? 'ជួលរួច' :
+        data.status === 'Reserved' ? 'កក់ទុក' :
+          data.status === 'Maintenance' ? 'កំពុងជួសជុល' : 'ទំនេរ',
+      electricityReading: 0,
+      waterReading: 0
+    })
+    showToast('បានបន្ថែមបន្ទប់ថ្មីជោគជ័យ!')
   }
+
+  isRoomDialogOpen.value = false
 }
 
 // Delete Room
@@ -451,25 +456,24 @@ function handleConfirmDeleteRoom() {
       <!-- Quick Header Action Buttons -->
       <div class="flex items-center gap-2">
         <!-- Edit Property -->
-        <button type="button" @click="openEditPropertyModal"
-          class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+        <Button type="button" variant="outline" size="sm" @click="openEditPropertyModal">
           <Edit class="h-3.5 w-3.5 text-slate-500" />
           <span>Edit</span>
-        </button>
+        </Button>
 
         <!-- Delete Property -->
-        <button type="button" @click="isDeletePropertyModalOpen = true"
-          class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+        <Button type="button" variant="outline" size="sm"
+          class="text-rose-600 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200"
+          @click="isDeletePropertyModalOpen = true">
           <Trash2 class="h-3.5 w-3.5 text-rose-500" />
           <span>Delete</span>
-        </button>
+        </Button>
 
         <!-- Add Room -->
-        <button type="button" @click="isAddRoomModalOpen = true"
-          class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700 transition cursor-pointer active:scale-95">
+        <Button type="button" variant="primary" size="sm" @click="openAddRoomModal">
           <Plus class="h-4 w-4" />
           <span>បន្ថែមបន្ទប់ថ្មី (Add Room)</span>
-        </button>
+        </Button>
       </div>
     </div>
 
@@ -524,55 +528,8 @@ function handleConfirmDeleteRoom() {
       </div>
 
       <!-- Navigation Tabs Bar -->
-      <div class="mt-6 border-t border-slate-100 pt-4 flex items-center gap-2 overflow-x-auto">
-        <button type="button" @click="activeTab = 'rooms'" :class="[
-          'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer shrink-0',
-          activeTab === 'rooms'
-            ? 'bg-emerald-600 text-white shadow-2xs'
-            : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-        ]">
-          <DoorOpen class="h-4 w-4" />
-          <span>បន្ទប់ទាំងអស់ (Rooms &amp; Units)</span>
-          <span :class="[
-            'rounded-full px-1.5 py-0.2 text-[10px]',
-            activeTab === 'rooms' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
-          ]">
-            {{ rooms.length }}
-          </span>
-        </button>
-
-        <button type="button" @click="activeTab = 'floors'" :class="[
-          'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer shrink-0',
-          activeTab === 'floors'
-            ? 'bg-emerald-600 text-white shadow-2xs'
-            : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-        ]">
-          <Layers class="h-4 w-4" />
-          <span>ជាន់ និងប្លង់អគារ (Floors)</span>
-          <span class="rounded-full bg-slate-200 px-1.5 py-0.2 text-[10px] text-slate-700">
-            {{ property.floorsCount }}
-          </span>
-        </button>
-
-        <button type="button" @click="activeTab = 'meters'" :class="[
-          'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer shrink-0',
-          activeTab === 'meters'
-            ? 'bg-emerald-600 text-white shadow-2xs'
-            : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-        ]">
-          <Zap class="h-4 w-4" />
-          <span>កុងទ័រមេទឹកភ្លើង (Master Meters)</span>
-        </button>
-
-        <button type="button" @click="activeTab = 'details'" :class="[
-          'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer shrink-0',
-          activeTab === 'details'
-            ? 'bg-emerald-600 text-white shadow-2xs'
-            : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-        ]">
-          <Building2 class="h-4 w-4" />
-          <span>ព័ត៌មានទូទៅ (Property Details)</span>
-        </button>
+      <div class="mt-6 border-t border-slate-100 pt-4">
+        <AppTabs v-model="activeTab" :items="propertyTabs" />
       </div>
     </div>
 
@@ -583,9 +540,9 @@ function handleConfirmDeleteRoom() {
         <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
           <!-- Room Search -->
           <div class="relative flex-1">
-            <Search class="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-            <input v-model="roomSearch" type="text" placeholder="ស្វែងរកតាមលេខបន្ទប់ (A-101) ឬឈ្មោះអ្នកជួល..."
-              class="w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-4 py-2 text-xs text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none transition" />
+            <Search class="absolute left-3 top-2.5 h-4 w-4 text-slate-400 pointer-events-none" />
+            <Input v-model="roomSearch" type="text" placeholder="ស្វែងរកតាមលេខបន្ទប់ (A-101) ឬឈ្មោះអ្នកជួល..."
+              class="w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-4 text-xs text-slate-800 placeholder-slate-400 focus-visible:border-emerald-500 focus-visible:bg-white h-9" />
           </div>
 
           <!-- Floor Filter & Status Filter -->
@@ -598,35 +555,33 @@ function handleConfirmDeleteRoom() {
               { label: 'ជាន់ទី ៤', value: '4' }
             ]" size="sm" trigger-class="w-auto min-w-[145px]" />
 
-            <div class="flex items-center rounded-xl border border-slate-200 bg-slate-50 p-1 text-xs">
-              <button v-for="st in [
+            <div class="flex items-center rounded-xl border border-slate-200 bg-slate-50 p-1 text-xs gap-0.5">
+              <Button v-for="st in [
                 { id: 'All', label: 'ទាំងអស់' },
                 { id: 'Available', label: 'ទំនេរ' },
                 { id: 'Occupied', label: 'ជួលរួច' },
                 { id: 'Maintenance', label: 'ជួសជុល' }
-              ]" :key="st.id" type="button" @click="selectedStatus = st.id as any" :class="[
-                'px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer shrink-0',
+              ]" :key="st.id" type="button" variant="ghost" size="xs" :class="[
+                'h-7 px-2.5 rounded-lg text-xs transition shrink-0',
                 selectedStatus === st.id
-                  ? 'bg-white text-emerald-700 shadow-2xs font-semibold'
-                  : 'text-slate-600 hover:text-slate-900'
-              ]">
+                  ? 'bg-white text-emerald-700 shadow-2xs font-semibold hover:bg-white hover:text-emerald-700'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-transparent'
+              ]" @click="selectedStatus = st.id as any">
                 {{ st.label }}
-              </button>
+              </Button>
             </div>
 
-            <div class="hidden sm:flex items-center rounded-xl border border-slate-200 bg-slate-50 p-1">
-              <button type="button" @click="roomViewMode = 'grid'" :class="[
-                'p-1.5 rounded-lg text-xs transition cursor-pointer',
-                roomViewMode === 'grid' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-400'
-              ]">
+            <div class="hidden sm:flex items-center rounded-xl border border-slate-200 bg-slate-50 p-1 gap-0.5">
+              <Button type="button" variant="ghost" size="icon-xs"
+                :class="roomViewMode === 'grid' ? 'bg-white text-slate-900 shadow-2xs hover:bg-white' : 'text-slate-400 hover:text-slate-700'"
+                @click="roomViewMode = 'grid'" aria-label="Grid view">
                 <Grid class="h-4 w-4" />
-              </button>
-              <button type="button" @click="roomViewMode = 'table'" :class="[
-                'p-1.5 rounded-lg text-xs transition cursor-pointer',
-                roomViewMode === 'table' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-400'
-              ]">
+              </Button>
+              <Button type="button" variant="ghost" size="icon-xs"
+                :class="roomViewMode === 'table' ? 'bg-white text-slate-900 shadow-2xs hover:bg-white' : 'text-slate-400 hover:text-slate-700'"
+                @click="roomViewMode = 'table'" aria-label="Table view">
                 <List class="h-4 w-4" />
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -650,22 +605,18 @@ function handleConfirmDeleteRoom() {
               </div>
             </div>
 
-            <!-- Status Badge -->
-            <span :class="[
-              'rounded-lg px-2 py-0.5 text-[10px] font-semibold flex items-center gap-1',
-              room.status === 'Available' ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/20' :
-                room.status === 'Occupied' ? 'bg-sky-50 text-sky-700 ring-1 ring-sky-600/20' :
-                  room.status === 'Reserved' ? 'bg-amber-50 text-amber-700 ring-1 ring-amber-600/20' :
-                    'bg-rose-50 text-rose-700 ring-1 ring-rose-600/20'
-            ]">
+            <!-- Status Badge using Reusable Badge -->
+            <Badge
+              :variant="room.status === 'Available' ? 'outlineSuccess' : room.status === 'Occupied' ? 'outlineInfo' : room.status === 'Reserved' ? 'outlineWarning' : 'outlineDestructive'"
+              class="gap-1 text-[10px] py-0 px-2 font-semibold">
               <span :class="[
                 'h-1.5 w-1.5 rounded-full',
                 room.status === 'Available' ? 'bg-emerald-500' :
                   room.status === 'Occupied' ? 'bg-sky-500' :
                     room.status === 'Reserved' ? 'bg-amber-500' : 'bg-rose-500'
-              ]"></span>
+              ]" />
               {{ room.statusLabelKh }}
-            </span>
+            </Badge>
           </div>
 
           <!-- Price & Rental Status -->
@@ -708,16 +659,16 @@ function handleConfirmDeleteRoom() {
           <!-- Card Actions: Edit, Delete, View Detail -->
           <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
             <div class="flex items-center gap-1">
-              <button type="button" @click="openEditRoomModal(room)"
-                class="p-1 rounded-md text-slate-400 hover:text-emerald-600 hover:bg-slate-100 transition cursor-pointer"
-                title="Edit Room">
+              <Button type="button" variant="ghost" size="icon-xs"
+                class="text-slate-400 hover:text-emerald-600 hover:bg-slate-100" title="Edit Room"
+                @click="openEditRoomModal(room)">
                 <Edit class="h-3.5 w-3.5" />
-              </button>
-              <button type="button" @click="openDeleteRoomModal(room)"
-                class="p-1 rounded-md text-slate-400 hover:text-rose-600 hover:bg-slate-100 transition cursor-pointer"
-                title="Delete Room">
+              </Button>
+              <Button type="button" variant="ghost" size="icon-xs"
+                class="text-slate-400 hover:text-rose-600 hover:bg-slate-100" title="Delete Room"
+                @click="openDeleteRoomModal(room)">
                 <Trash2 class="h-3.5 w-3.5" />
-              </button>
+              </Button>
             </div>
 
             <NuxtLink :to="`/properties/${property.id}/${room.id}`"
@@ -729,69 +680,73 @@ function handleConfirmDeleteRoom() {
         </div>
       </div>
 
-      <!-- Rooms Table View -->
+      <!-- Rooms Table View using Reusable Table Component -->
       <div v-else class="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-2xs">
         <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
-            <thead
-              class="border-b border-slate-200 bg-slate-50/70 text-slate-500 font-medium uppercase tracking-wider text-[11px]">
-              <tr>
-                <th class="px-4 py-3">លេខបន្ទប់</th>
-                <th class="px-3 py-3">ជាន់</th>
-                <th class="px-3 py-3">ប្រភេទ &amp; ទំហំ</th>
-                <th class="px-3 py-3">ស្ថានភាព</th>
-                <th class="px-4 py-3">អ្នកជួលបច្ចុប្បន្ន</th>
-                <th class="px-3 py-3">តម្លៃជួល</th>
-                <th class="px-3 py-3">កុងទ័រ (ភ្លើង/ទឹក)</th>
-                <th class="px-4 py-3 text-right">សកម្មភាព</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-              <tr v-for="room in filteredRooms" :key="room.id" class="hover:bg-slate-50/80 transition">
-                <td class="px-4 py-3 font-bold text-slate-900">
+          <Table>
+            <TableHeader class="bg-slate-50/70">
+              <TableRow class="border-b border-slate-200">
+                <TableHead class="text-[11px] font-medium uppercase tracking-wider text-slate-500">លេខបន្ទប់</TableHead>
+                <TableHead class="text-[11px] font-medium uppercase tracking-wider text-slate-500">ជាន់</TableHead>
+                <TableHead class="text-[11px] font-medium uppercase tracking-wider text-slate-500">ប្រភេទ &amp; ទំហំ
+                </TableHead>
+                <TableHead class="text-[11px] font-medium uppercase tracking-wider text-slate-500">ស្ថានភាព</TableHead>
+                <TableHead class="text-[11px] font-medium uppercase tracking-wider text-slate-500">អ្នកជួលបច្ចុប្បន្ន
+                </TableHead>
+                <TableHead class="text-[11px] font-medium uppercase tracking-wider text-slate-500">តម្លៃជួល</TableHead>
+                <TableHead class="text-[11px] font-medium uppercase tracking-wider text-slate-500">កុងទ័រ (ភ្លើង/ទឹក)
+                </TableHead>
+                <TableHead class="text-right text-[11px] font-medium uppercase tracking-wider text-slate-500">សកម្មភាព
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow v-for="room in filteredRooms" :key="room.id" class="hover:bg-slate-50/80 transition">
+                <TableCell class="font-bold text-slate-900">
                   <NuxtLink :to="`/properties/${property.id}/${room.id}`" class="hover:text-emerald-600">
                     {{ room.roomNumber }}
                   </NuxtLink>
-                </td>
-                <td class="px-3 py-3 text-slate-600">ជាន់ទី {{ room.floor }}</td>
-                <td class="px-3 py-3 text-slate-600">{{ room.type }} ({{ room.areaM2 }}m²)</td>
-                <td class="px-3 py-3">
-                  <span :class="[
-                    'rounded-md px-2 py-0.5 text-[10px] font-semibold',
-                    room.status === 'Available' ? 'bg-emerald-50 text-emerald-700' :
-                      room.status === 'Occupied' ? 'bg-sky-50 text-sky-700' :
-                        room.status === 'Reserved' ? 'bg-amber-50 text-amber-700' :
-                          'bg-rose-50 text-rose-700'
-                  ]">
+                </TableCell>
+                <TableCell class="text-slate-600">ជាន់ទី {{ room.floor }}</TableCell>
+                <TableCell class="text-slate-600">{{ room.type }} ({{ room.areaM2 }}m²)</TableCell>
+                <TableCell>
+                  <Badge
+                    :variant="room.status === 'Available' ? 'outlineSuccess' : room.status === 'Occupied' ? 'outlineInfo' : room.status === 'Reserved' ? 'outlineWarning' : 'outlineDestructive'"
+                    class="font-semibold text-[10px] py-0 px-2">
                     {{ room.statusLabelKh }}
-                  </span>
-                </td>
-                <td class="px-4 py-3 text-slate-800">
+                  </Badge>
+                </TableCell>
+                <TableCell class="text-slate-800">
                   {{ room.tenantName || '—' }}
-                </td>
-                <td class="px-3 py-3 font-bold text-slate-900">${{ room.price }}/ខែ</td>
-                <td class="px-3 py-3 text-slate-500 text-[11px]">
+                </TableCell>
+                <TableCell class="font-bold text-slate-900">${{ room.price }}/ខែ</TableCell>
+                <TableCell class="text-slate-500 text-[11px]">
                   ⚡ {{ room.electricityReading }} / 💧 {{ room.waterReading }}
-                </td>
-                <td class="px-4 py-3 text-right">
+                </TableCell>
+                <TableCell class="text-right">
                   <div class="flex items-center justify-end gap-1.5">
-                    <button type="button" @click="openEditRoomModal(room)"
-                      class="p-1 rounded-md text-slate-400 hover:text-emerald-600 transition" title="Edit Room">
+                    <Button type="button" variant="ghost" size="icon-xs"
+                      class="text-slate-400 hover:text-emerald-600 hover:bg-slate-100" title="Edit Room"
+                      @click="openEditRoomModal(room)">
                       <Edit class="h-3.5 w-3.5" />
-                    </button>
-                    <button type="button" @click="openDeleteRoomModal(room)"
-                      class="p-1 rounded-md text-slate-400 hover:text-rose-600 transition" title="Delete Room">
+                    </Button>
+                    <Button type="button" variant="ghost" size="icon-xs"
+                      class="text-slate-400 hover:text-rose-600 hover:bg-slate-100" title="Delete Room"
+                      @click="openDeleteRoomModal(room)">
                       <Trash2 class="h-3.5 w-3.5" />
-                    </button>
+                    </Button>
                     <NuxtLink :to="`/properties/${property.id}/${room.id}`"
                       class="rounded-lg bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-600 hover:text-white transition">
                       លម្អិត
                     </NuxtLink>
                   </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+                </TableCell>
+              </TableRow>
+              <TableEmpty v-if="filteredRooms.length === 0" :colspan="8">
+                គ្មានទិន្នន័យបន្ទប់ស្របតាមការស្វែងរកឡើយ
+              </TableEmpty>
+            </TableBody>
+          </Table>
         </div>
       </div>
     </div>
@@ -884,10 +839,10 @@ function handleConfirmDeleteRoom() {
         <h3 class="text-sm font-bold text-slate-900">
           ព័ត៌មានលម្អិតនៃអចលនទ្រព្យ
         </h3>
-        <button type="button" @click="openEditPropertyModal"
-          class="text-xs font-semibold text-emerald-600 hover:underline">
+        <Button type="button" variant="link" size="sm" class="text-xs font-semibold text-emerald-600 p-0 h-auto"
+          @click="openEditPropertyModal">
           កែប្រែព័ត៌មាន
-        </button>
+        </Button>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
         <div>
@@ -909,259 +864,21 @@ function handleConfirmDeleteRoom() {
       </div>
     </div>
 
-    <!-- ==================== ADD ROOM MODAL ==================== -->
-    <div v-if="isAddRoomModalOpen"
-      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/40 backdrop-blur-xs animate-in fade-in-0">
-      <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-          <h3 class="text-sm font-bold text-slate-900">បន្ថែមបន្ទប់ថ្មី (Add Room)</h3>
-          <button type="button" @click="isAddRoomModalOpen = false"
-            class="text-slate-400 hover:text-slate-600 cursor-pointer">
-            ✕
-          </button>
-        </div>
-
-        <form @submit.prevent="handleAddRoom" class="mt-4 space-y-3 text-xs">
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block font-medium text-slate-700 mb-1">លេខបន្ទប់ (Room #) *</label>
-              <input v-model="newRoomForm.roomNumber" required type="text" placeholder="ឧ. A-105"
-                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-emerald-500 focus:outline-none" />
-            </div>
-            <div>
-              <label class="block font-medium text-slate-700 mb-1">ជាន់ទី (Floor)</label>
-              <select v-model="newRoomForm.floor"
-                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-emerald-500 focus:outline-none">
-                <option :value="1">ជាន់ទី ១</option>
-                <option :value="2">ជាន់ទី ២</option>
-                <option :value="3">ជាន់ទី ៣</option>
-                <option :value="4">ជាន់ទី ៤</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block font-medium text-slate-700 mb-1">ប្រភេទបន្ទប់</label>
-              <select v-model="newRoomForm.type"
-                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-emerald-500 focus:outline-none">
-                <option value="Studio">Studio</option>
-                <option value="1 Bedroom">1 Bedroom</option>
-                <option value="2 Bedrooms">2 Bedrooms</option>
-                <option value="Penthouse">Penthouse</option>
-              </select>
-            </div>
-            <div>
-              <label class="block font-medium text-slate-700 mb-1">ទំហំ (m²)</label>
-              <input v-model="newRoomForm.areaM2" type="number"
-                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-emerald-500 focus:outline-none" />
-            </div>
-          </div>
-
-          <div>
-            <label class="block font-medium text-slate-700 mb-1">តម្លៃជួលប្រចាំខែ (USD) *</label>
-            <input v-model="newRoomForm.price" required type="number"
-              class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-emerald-500 focus:outline-none" />
-          </div>
-
-          <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
-            <button type="button" @click="isAddRoomModalOpen = false"
-              class="rounded-xl border border-slate-200 px-4 py-2 font-semibold text-slate-700 cursor-pointer">
-              បោះបង់
-            </button>
-            <button type="submit"
-              class="rounded-xl bg-emerald-600 px-4 py-2 font-semibold text-white hover:bg-emerald-700 cursor-pointer">
-              រក្សាទុក (Save)
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-
-    <!-- ==================== EDIT ROOM MODAL ==================== -->
-    <div v-if="isEditRoomModalOpen"
-      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/40 backdrop-blur-xs animate-in fade-in-0">
-      <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-          <h3 class="text-sm font-bold text-slate-900">កែប្រែបន្ទប់ (Edit Room {{ editRoomForm.roomNumber }})</h3>
-          <button type="button" @click="isEditRoomModalOpen = false"
-            class="text-slate-400 hover:text-slate-600 cursor-pointer">
-            ✕
-          </button>
-        </div>
-
-        <form @submit.prevent="handleUpdateRoom" class="mt-4 space-y-3 text-xs">
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block font-medium text-slate-700 mb-1">លេខបន្ទប់ (Room #) *</label>
-              <input v-model="editRoomForm.roomNumber" required type="text"
-                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-emerald-500 focus:outline-none" />
-            </div>
-            <div>
-              <label class="block font-medium text-slate-700 mb-1">ជាន់ទី (Floor)</label>
-              <select v-model="editRoomForm.floor"
-                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-emerald-500 focus:outline-none">
-                <option :value="1">ជាន់ទី ១</option>
-                <option :value="2">ជាន់ទី ២</option>
-                <option :value="3">ជាន់ទី ៣</option>
-                <option :value="4">ជាន់ទី ៤</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block font-medium text-slate-700 mb-1">ប្រភេទបន្ទប់</label>
-              <select v-model="editRoomForm.type"
-                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-emerald-500 focus:outline-none">
-                <option value="Studio">Studio</option>
-                <option value="1 Bedroom">1 Bedroom</option>
-                <option value="2 Bedrooms">2 Bedrooms</option>
-                <option value="Penthouse">Penthouse</option>
-              </select>
-            </div>
-            <div>
-              <label class="block font-medium text-slate-700 mb-1">ទំហំ (m²)</label>
-              <input v-model="editRoomForm.areaM2" type="number"
-                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-emerald-500 focus:outline-none" />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block font-medium text-slate-700 mb-1">តម្លៃជួលប្រចាំខែ (USD)</label>
-              <input v-model="editRoomForm.price" type="number"
-                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-emerald-500 focus:outline-none" />
-            </div>
-            <div>
-              <label class="block font-medium text-slate-700 mb-1">ស្ថានភាព (Status)</label>
-              <select v-model="editRoomForm.status"
-                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-emerald-500 focus:outline-none">
-                <option value="Available">ទំនេរ (Available)</option>
-                <option value="Occupied">ជួលរួច (Occupied)</option>
-                <option value="Reserved">កក់ទុក (Reserved)</option>
-                <option value="Maintenance">កំពុងជួសជុល (Maintenance)</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
-            <button type="button" @click="isEditRoomModalOpen = false"
-              class="rounded-xl border border-slate-200 px-4 py-2 font-semibold text-slate-700 cursor-pointer">
-              បោះបង់
-            </button>
-            <button type="submit"
-              class="rounded-xl bg-emerald-600 px-4 py-2 font-semibold text-white hover:bg-emerald-700 cursor-pointer">
-              ធ្វើបច្ចុប្បន្នភាព (Update)
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+    <!-- ==================== ROOM DIALOG (ADD & EDIT) ==================== -->
+    <RoomDialog v-model:open="isRoomDialogOpen" :room="selectedRoom" :property-name="property.name"
+      @save="handleSaveRoom" />
 
     <!-- ==================== DELETE ROOM DIALOG ==================== -->
-    <div v-if="isDeleteRoomModalOpen"
-      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/40 backdrop-blur-xs animate-in fade-in-0">
-      <div class="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-xl text-center">
-        <div class="mx-auto h-12 w-12 rounded-full bg-rose-50 flex items-center justify-center text-rose-600 mb-3">
-          <AlertTriangle class="h-6 w-6" />
-        </div>
-        <h3 class="text-base font-bold text-slate-900">
-          Delete Room {{ roomToDelete?.roomNumber }}?
-        </h3>
-        <p class="text-xs text-slate-500 mt-2">
-          តើអ្នកពិតជាចង់លុបបន្ទប់ <span class="font-bold text-slate-800">{{ roomToDelete?.roomNumber }}</span> នេះមែនទេ?
-        </p>
+    <DeleteConfirmDialog v-model:open="isDeleteRoomModalOpen" :title="`Delete Room ${roomToDelete?.roomNumber || ''}?`"
+      :description="`តើអ្នកពិតជាចង់លុបបន្ទប់ ${roomToDelete?.roomNumber || ''} នេះមែនទេ?`" confirm-text="លុបចេញ"
+      cancel-text="បោះបង់" @confirm="handleConfirmDeleteRoom" />
 
-        <div class="mt-5 flex items-center justify-center gap-2">
-          <button type="button" @click="isDeleteRoomModalOpen = false"
-            class="flex-1 rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer">
-            បោះបង់
-          </button>
-          <button type="button" @click="handleConfirmDeleteRoom"
-            class="flex-1 rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700 transition cursor-pointer">
-            លុបចេញ
-          </button>
-        </div>
-      </div>
-    </div>
+    <!-- ==================== EDIT PROPERTY DIALOG ==================== -->
+    <PropertyEditDialog v-model:open="isEditPropertyModalOpen" :property="property" @save="handleUpdateProperty" />
 
-    <!-- ==================== EDIT PROPERTY MODAL ==================== -->
-    <div v-if="isEditPropertyModalOpen"
-      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/40 backdrop-blur-xs animate-in fade-in-0">
-      <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-          <h3 class="text-sm font-bold text-slate-900">កែប្រែព័ត៌មានអចលនទ្រព្យ (Edit Property)</h3>
-          <button type="button" @click="isEditPropertyModalOpen = false"
-            class="text-slate-400 hover:text-slate-600 cursor-pointer">
-            ✕
-          </button>
-        </div>
-
-        <form @submit.prevent="handleUpdateProperty" class="mt-4 space-y-3 text-xs">
-          <div>
-            <label class="block font-medium text-slate-700 mb-1">ឈ្មោះអចលនទ្រព្យ *</label>
-            <input v-model="editPropertyForm.name" required type="text"
-              class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-emerald-500 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block font-medium text-slate-700 mb-1">អាសយដ្ឋាន</label>
-            <input v-model="editPropertyForm.address" type="text"
-              class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-emerald-500 focus:outline-none" />
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block font-medium text-slate-700 mb-1">ម្ចាស់កម្មសិទ្ធិ</label>
-              <input v-model="editPropertyForm.ownerName" type="text"
-                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-emerald-500 focus:outline-none" />
-            </div>
-            <div>
-              <label class="block font-medium text-slate-700 mb-1">លេខទូរស័ព្ទ</label>
-              <input v-model="editPropertyForm.ownerPhone" type="text"
-                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-emerald-500 focus:outline-none" />
-            </div>
-          </div>
-
-          <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
-            <button type="button" @click="isEditPropertyModalOpen = false"
-              class="rounded-xl border border-slate-200 px-4 py-2 font-semibold text-slate-700 cursor-pointer">
-              បោះបង់
-            </button>
-            <button type="submit"
-              class="rounded-xl bg-emerald-600 px-4 py-2 font-semibold text-white hover:bg-emerald-700 cursor-pointer">
-              រក្សាទុក
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-
-    <!-- ==================== DELETE PROPERTY CONFIRMATION ==================== -->
-    <div v-if="isDeletePropertyModalOpen"
-      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/40 backdrop-blur-xs animate-in fade-in-0">
-      <div class="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-xl text-center">
-        <div class="mx-auto h-12 w-12 rounded-full bg-rose-50 flex items-center justify-center text-rose-600 mb-3">
-          <AlertTriangle class="h-6 w-6" />
-        </div>
-        <h3 class="text-base font-bold text-slate-900">
-          Delete Property?
-        </h3>
-        <p class="text-xs text-slate-500 mt-2">
-          តើអ្នកពិតជាចង់លុបអចលនទ្រព្យ <span class="font-bold text-slate-800">{{ property.name }}</span> នេះមែនទេ?
-          រាល់បន្ទប់ និងកំណត់ត្រាទាំងអស់នឹងត្រូវលុបចោល។
-        </p>
-
-        <div class="mt-5 flex items-center justify-center gap-2">
-          <button type="button" @click="isDeletePropertyModalOpen = false"
-            class="flex-1 rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer">
-            បោះបង់
-          </button>
-          <button type="button" @click="handleConfirmDeleteProperty"
-            class="flex-1 rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700 transition cursor-pointer">
-            លុបអចលនទ្រព្យ
-          </button>
-        </div>
-      </div>
-    </div>
+    <!-- ==================== DELETE PROPERTY CONFIRMATION DIALOG ==================== -->
+    <DeleteConfirmDialog v-model:open="isDeletePropertyModalOpen" title="Delete Property?"
+      :description="`តើអ្នកពិតជាចង់លុបអចលនទ្រព្យ ${property.name} នេះមែនទេ? រាល់បន្ទប់ និងកំណត់ត្រាទាំងអស់នឹងត្រូវលុបចោល។`"
+      confirm-text="លុបអចលនទ្រព្យ" cancel-text="បោះបង់" @confirm="handleConfirmDeleteProperty" />
   </div>
 </template>

@@ -5,7 +5,19 @@ import {
   Zap,
   Droplets,
   Receipt,
+  CheckCircle2
 } from '@lucide/vue'
+import Button from '~/components/ui/button/Button.vue'
+import Badge from '~/components/ui/badge/Badge.vue'
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell
+} from '~/components/ui/table'
+import RoomInvoiceDialog from '~/components/properties/RoomInvoiceDialog.vue'
 
 definePageMeta({
   layout: 'admin'
@@ -96,8 +108,21 @@ const electricCost = computed(() => (electricUsage.value * room.value.electricMe
 const waterUsage = computed(() => room.value.waterMeter.currentReading - room.value.waterMeter.prevReading)
 const waterCost = computed(() => (waterUsage.value * room.value.waterMeter.unitPrice).toFixed(2))
 
-// Simple dialog state
+// Invoice Dialog & Toast state
 const showInvoiceDialog = ref(false)
+const toastMessage = ref<string | null>(null)
+
+function showToast(message: string) {
+  toastMessage.value = message
+  setTimeout(() => {
+    toastMessage.value = null
+  }, 3000)
+}
+
+function handleGenerateInvoice() {
+  showInvoiceDialog.value = false
+  showToast(`បានចេញវិក្កយបត្រថ្មីសម្រាប់បន្ទប់ ${room.value.roomNumber} ជោគជ័យ!`)
+}
 </script>
 
 <template>
@@ -116,11 +141,15 @@ const showInvoiceDialog = ref(false)
 
       <!-- Quick Action Buttons -->
       <div class="flex items-center gap-2">
-        <button type="button" @click="showInvoiceDialog = true"
-          class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700 transition cursor-pointer">
+        <Button
+          type="button"
+          variant="primary"
+          size="sm"
+          @click="showInvoiceDialog = true"
+        >
           <Receipt class="h-4 w-4" />
           <span>ចេញវិក្កយបត្រ (Invoice)</span>
-        </button>
+        </Button>
       </div>
     </div>
 
@@ -130,9 +159,9 @@ const showInvoiceDialog = ref(false)
         <div>
           <div class="flex items-center gap-2.5">
             <h1 class="text-2xl font-bold text-slate-900">បន្ទប់ {{ room.roomNumber }}</h1>
-            <span class="rounded-lg bg-sky-50 px-2.5 py-1 text-xs font-bold text-sky-700 ring-1 ring-sky-600/20">
+            <Badge variant="outlineInfo" class="text-xs font-bold px-2.5 py-1">
               {{ room.statusLabelKh }}
-            </span>
+            </Badge>
           </div>
           <p class="text-xs text-slate-500 mt-1">
             ជាន់ទី {{ room.floor }} • {{ room.type }} • ទំហំ {{ room.areaM2 }}m²
@@ -194,9 +223,14 @@ const showInvoiceDialog = ref(false)
         <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs space-y-4">
           <div class="flex items-center justify-between pb-3 border-b border-slate-100">
             <h2 class="text-sm font-bold text-slate-900">កុងទ័រទឹកភ្លើងប្រចាំបន្ទប់ (Utility Meters)</h2>
-            <button class="text-xs font-semibold text-emerald-600 hover:underline">
+            <Button
+              type="button"
+              variant="link"
+              size="sm"
+              class="text-xs font-semibold text-emerald-600 p-0 h-auto"
+            >
               + កត់ត្រាលេខកុងទ័រថ្មី
-            </button>
+            </Button>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -262,30 +296,30 @@ const showInvoiceDialog = ref(false)
           </div>
 
           <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-              <thead class="text-slate-400 uppercase text-[10px] border-b border-slate-100">
-                <tr>
-                  <th class="py-2">លេខវិក្កយបត្រ</th>
-                  <th class="py-2">ខែ / ឆ្នាំ</th>
-                  <th class="py-2">កាលបរិច្ឆេទចេញ</th>
-                  <th class="py-2 text-right">ទឹកប្រាក់សរុប</th>
-                  <th class="py-2 text-right">ស្ថានភាព</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100">
-                <tr v-for="inv in room.invoices" :key="inv.id">
-                  <td class="py-2.5 font-mono text-slate-800 font-medium">{{ inv.id }}</td>
-                  <td class="py-2.5 text-slate-700">{{ inv.period }}</td>
-                  <td class="py-2.5 text-slate-500">{{ inv.issueDate }}</td>
-                  <td class="py-2.5 text-right font-bold text-slate-900">${{ inv.totalAmount.toFixed(2) }}</td>
-                  <td class="py-2.5 text-right">
-                    <span class="rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+            <Table>
+              <TableHeader>
+                <TableRow class="border-b border-slate-100">
+                  <TableHead class="text-slate-400 uppercase text-[10px] py-2">លេខវិក្កយបត្រ</TableHead>
+                  <TableHead class="text-slate-400 uppercase text-[10px] py-2">ខែ / ឆ្នាំ</TableHead>
+                  <TableHead class="text-slate-400 uppercase text-[10px] py-2">កាលបរិច្ឆេទចេញ</TableHead>
+                  <TableHead class="text-slate-400 uppercase text-[10px] py-2 text-right">ទឹកប្រាក់សរុប</TableHead>
+                  <TableHead class="text-slate-400 uppercase text-[10px] py-2 text-right">ស្ថានភាព</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow v-for="inv in room.invoices" :key="inv.id" class="border-b border-slate-100">
+                  <TableCell class="py-2.5 font-mono text-slate-800 font-medium">{{ inv.id }}</TableCell>
+                  <TableCell class="py-2.5 text-slate-700">{{ inv.period }}</TableCell>
+                  <TableCell class="py-2.5 text-slate-500">{{ inv.issueDate }}</TableCell>
+                  <TableCell class="py-2.5 text-right font-bold text-slate-900">${{ inv.totalAmount.toFixed(2) }}</TableCell>
+                  <TableCell class="py-2.5 text-right">
+                    <Badge variant="outlineSuccess" class="text-[10px] py-0 px-2 font-semibold">
                       {{ inv.statusLabel }}
-                    </span>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+                    </Badge>
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
           </div>
         </div>
       </div>
@@ -337,40 +371,25 @@ const showInvoiceDialog = ref(false)
       </div>
     </div>
 
-    <!-- Simple Preview Invoice Dialog -->
-    <div v-if="showInvoiceDialog"
-      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/40 backdrop-blur-xs">
-      <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl space-y-4">
-        <h3 class="text-sm font-bold text-slate-900">ចេញវិក្កយបត្រថ្មីសម្រាប់បន្ទប់ {{ room.roomNumber }}</h3>
-        <div class="space-y-2 text-xs">
-          <div class="flex justify-between py-1 border-b">
-            <span>ថ្លៃជួលបន្ទប់៖</span>
-            <span class="font-bold">${{ room.price }}.00</span>
-          </div>
-          <div class="flex justify-between py-1 border-b">
-            <span>ថ្លៃភ្លើង ({{ electricUsage }} kWh):</span>
-            <span class="font-bold">${{ electricCost }}</span>
-          </div>
-          <div class="flex justify-between py-1 border-b">
-            <span>ថ្លៃទឹក ({{ waterUsage }} m³):</span>
-            <span class="font-bold">${{ waterCost }}</span>
-          </div>
-          <div class="flex justify-between py-2 text-sm font-bold text-emerald-700">
-            <span>សរុបត្រូវទូទាត់៖</span>
-            <span>${{ (room.price + Number(electricCost) + Number(waterCost)).toFixed(2) }}</span>
-          </div>
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button @click="showInvoiceDialog = false"
-            class="px-3 py-1.5 rounded-xl border text-xs font-semibold text-slate-700">
-            បិទ
-          </button>
-          <button @click="showInvoiceDialog = false"
-            class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">
-            បង្កើតវិក្កយបត្រ (Generate)
-          </button>
-        </div>
-      </div>
+    <!-- Invoice Preview & Generate Dialog -->
+    <RoomInvoiceDialog
+      v-model:open="showInvoiceDialog"
+      :room-number="room.roomNumber"
+      :room-price="room.price"
+      :electric-usage="electricUsage"
+      :electric-cost="electricCost"
+      :water-usage="waterUsage"
+      :water-cost="waterCost"
+      @generate="handleGenerateInvoice"
+    />
+
+    <!-- Toast Notification -->
+    <div
+      v-if="toastMessage"
+      class="fixed bottom-6 right-6 z-50 bg-emerald-700 text-white px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 text-xs font-semibold animate-in fade-in slide-in-from-bottom-2 duration-200"
+    >
+      <CheckCircle2 class="h-4 w-4 text-emerald-200" />
+      <span>{{ toastMessage }}</span>
     </div>
   </div>
 </template>

@@ -16,6 +16,26 @@ import {
 } from '@lucide/vue'
 import Button from '~/components/ui/button/Button.vue'
 import AppSelect from '~/components/ui/AppSelect.vue'
+import Badge from '~/components/ui/badge/Badge.vue'
+import Input from '~/components/ui/input/Input.vue'
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+  TableEmpty
+} from '~/components/ui/table'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter
+} from '~/components/ui/dialog'
+import PropertyDialog, { type PropertyItemData } from '~/components/properties/PropertyDialog.vue'
 
 definePageMeta({
   layout: 'admin'
@@ -102,100 +122,57 @@ function showToast(message: string) {
   }, 3000)
 }
 
-// ==================== CREATE PROPERTY ====================
-const isAddModalOpen = ref(false)
-const isSubmittingAdd = ref(false)
-const newForm = ref({
-  name: '',
-  location: '',
-  priceText: '$250/Room',
-  unitsCount: 12,
-  propertyType: 'Apartment' as 'Apartment' | 'Condo' | 'Villa' | 'Commercial'
-})
+// ==================== PROPERTY FORM DIALOG (ADD & EDIT) ====================
+const isPropertyDialogOpen = ref(false)
+const isSubmittingProperty = ref(false)
+const selectedProperty = ref<PropertyItem | null>(null)
 
-function handleAddProperty() {
-  if (!newForm.value.name.trim()) return
-
-  isSubmittingAdd.value = true
-  setTimeout(() => {
-    properties.value.unshift({
-      id: `prop-${Date.now().toString().slice(-4)}`,
-      name: newForm.value.name,
-      location: newForm.value.location || 'Phnom Penh',
-      priceText: newForm.value.priceText,
-      unitsCount: Number(newForm.value.unitsCount) || 10,
-      statusType: 'rent',
-      image: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=600&q=80',
-      tenants: [],
-      totalTenantsCount: 0,
-      propertyType: newForm.value.propertyType
-    })
-
-    newForm.value = {
-      name: '',
-      location: '',
-      priceText: '$250/Room',
-      unitsCount: 12,
-      propertyType: 'Apartment'
-    }
-    isSubmittingAdd.value = false
-    isAddModalOpen.value = false
-    showToast('បានបង្កើតអចលនទ្រព្យថ្មីដោយជោគជ័យ!')
-  }, 400)
+function openAddModal() {
+  selectedProperty.value = null
+  isPropertyDialogOpen.value = true
 }
-
-// ==================== UPDATE / EDIT PROPERTY ====================
-const isEditModalOpen = ref(false)
-const isSubmittingEdit = ref(false)
-const editForm = ref<{
-  id: string
-  name: string
-  location: string
-  priceText: string
-  unitsCount: number
-  propertyType: 'Apartment' | 'Condo' | 'Villa' | 'Commercial'
-  statusType: 'rent' | 'due' | 'empty'
-}>({
-  id: '',
-  name: '',
-  location: '',
-  priceText: '',
-  unitsCount: 0,
-  propertyType: 'Apartment',
-  statusType: 'rent'
-})
 
 function openEditModal(prop: PropertyItem) {
-  editForm.value = {
-    id: prop.id,
-    name: prop.name,
-    location: prop.location,
-    priceText: prop.priceText,
-    unitsCount: prop.unitsCount,
-    propertyType: prop.propertyType,
-    statusType: prop.statusType
-  }
-  isEditModalOpen.value = true
+  selectedProperty.value = prop
+  isPropertyDialogOpen.value = true
 }
 
-function handleUpdateProperty() {
-  isSubmittingEdit.value = true
+function handleSaveProperty(payload: { data: PropertyItemData; isEdit: boolean }) {
+  isSubmittingProperty.value = true
+  const { data, isEdit } = payload
+
   setTimeout(() => {
-    const index = properties.value.findIndex(p => p.id === editForm.value.id)
-    if (index !== -1) {
-      const updated = properties.value[index]
-      if (updated) {
-        updated.name = editForm.value.name
-        updated.location = editForm.value.location
-        updated.priceText = editForm.value.priceText
-        updated.unitsCount = Number(editForm.value.unitsCount) || 1
-        updated.propertyType = editForm.value.propertyType
-        updated.statusType = editForm.value.statusType
+    if (isEdit && data.id) {
+      const index = properties.value.findIndex(p => p.id === data.id)
+      if (index !== -1) {
+        const updated = properties.value[index]
+        if (updated) {
+          updated.name = data.name
+          updated.location = data.location
+          updated.priceText = data.priceText
+          updated.unitsCount = Number(data.unitsCount) || 1
+          updated.propertyType = data.propertyType
+          if (data.statusType) updated.statusType = data.statusType
+        }
       }
-      isSubmittingEdit.value = false
-      isEditModalOpen.value = false
       showToast('បានធ្វើបច្ចុប្បន្នភាពព័ត៌មានអចលនទ្រព្យជោគជ័យ!')
+    } else {
+      properties.value.unshift({
+        id: `prop-${Date.now().toString().slice(-4)}`,
+        name: data.name,
+        location: data.location || 'Phnom Penh',
+        priceText: data.priceText || '$250.0/Room',
+        unitsCount: Number(data.unitsCount) || 1,
+        statusType: data.statusType || 'rent',
+        image: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=600&q=80',
+        tenants: [],
+        totalTenantsCount: 0,
+        propertyType: data.propertyType
+      })
+      showToast('បានបង្កើតអចលនទ្រព្យថ្មីដោយជោគជ័យ!')
     }
+    isSubmittingProperty.value = false
+    isPropertyDialogOpen.value = false
   }, 400)
 }
 
@@ -270,13 +247,17 @@ watch(() => route.query.view, () => {
       <div class="flex items-center gap-3">
         <!-- Search by Location -->
         <div class="relative w-56 sm:w-64">
-          <input v-model="searchQuery" type="text" placeholder="Search by Location"
-            class="w-full rounded-xl border border-slate-200 bg-white pl-9 pr-4 py-2 text-xs text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:outline-none transition shadow-2xs" />
-          <MapPin class="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+          <Input
+            v-model="searchQuery"
+            type="text"
+            placeholder="Search by Location"
+            class="w-full rounded-xl border border-slate-200 bg-white pl-9 pr-4 text-xs text-slate-800 placeholder-slate-400 focus-visible:border-emerald-500 shadow-2xs h-9"
+          />
+          <MapPin class="absolute left-3 top-2.5 h-4 w-4 text-slate-400 pointer-events-none" />
         </div>
 
         <!-- Add Property Button (Using Reusable Button) -->
-        <Button variant="primary" size="sm" :icon="Plus" @click="isAddModalOpen = true">
+        <Button variant="primary" size="sm" :icon="Plus" @click="openAddModal">
           Add Properties
         </Button>
       </div>
@@ -306,19 +287,27 @@ watch(() => route.query.view, () => {
       </div>
 
       <!-- Grid / List Switcher Icons -->
-      <div class="flex items-center gap-1.5 text-slate-400">
-        <button type="button" @click="viewMode = 'grid'" :class="[
-          'p-1.5 rounded-lg transition cursor-pointer',
-          viewMode === 'grid' ? 'text-emerald-600 bg-emerald-50' : 'hover:text-slate-600'
-        ]" title="Grid view">
+      <div class="flex items-center gap-1 text-slate-400">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-xs"
+          :class="viewMode === 'grid' ? 'text-emerald-600 bg-emerald-50 hover:bg-emerald-50 hover:text-emerald-600' : 'text-slate-400 hover:text-slate-600'"
+          title="Grid view"
+          @click="viewMode = 'grid'"
+        >
           <Grid class="h-4 w-4" />
-        </button>
-        <button type="button" @click="viewMode = 'table'" :class="[
-          'p-1.5 rounded-lg transition cursor-pointer',
-          viewMode === 'table' ? 'text-emerald-600 bg-emerald-50' : 'hover:text-slate-600'
-        ]" title="List view">
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-xs"
+          :class="viewMode === 'table' ? 'text-emerald-600 bg-emerald-50 hover:bg-emerald-50 hover:text-emerald-600' : 'text-slate-400 hover:text-slate-600'"
+          title="List view"
+          @click="viewMode = 'table'"
+        >
           <List class="h-4 w-4" />
-        </button>
+        </Button>
       </div>
     </div>
 
@@ -369,21 +358,20 @@ watch(() => route.query.view, () => {
               <span>{{ prop.unitsCount }} Units</span>
             </div>
 
-            <!-- Status Dot + Text -->
-            <div class="flex items-center gap-1 text-[11px] font-medium">
-              <template v-if="prop.statusType === 'rent'">
-                <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-                <span class="text-emerald-600 font-semibold">Rent</span>
-              </template>
-              <template v-else-if="prop.statusType === 'due'">
-                <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
-                <span class="text-amber-600 font-semibold">Due</span>
-              </template>
-              <template v-else>
-                <span class="h-1.5 w-1.5 rounded-full bg-rose-500"></span>
-                <span class="text-rose-500 font-semibold">Empty</span>
-              </template>
-            </div>
+            <!-- Status Badge using Reusable Badge -->
+            <Badge
+              :variant="prop.statusType === 'rent' ? 'outlineSuccess' : prop.statusType === 'due' ? 'outlineWarning' : 'outlineDestructive'"
+              class="gap-1 text-[10px] py-0 px-2 font-semibold"
+            >
+              <span
+                :class="[
+                  'h-1.5 w-1.5 rounded-full',
+                  prop.statusType === 'rent' ? 'bg-emerald-500' :
+                    prop.statusType === 'due' ? 'bg-amber-500' : 'bg-rose-500'
+                ]"
+              />
+              {{ prop.statusType === 'rent' ? 'Rent' : prop.statusType === 'due' ? 'Due' : 'Empty' }}
+            </Badge>
           </div>
 
           <!-- Row 4: Tenants Footer -->
@@ -405,25 +393,24 @@ watch(() => route.query.view, () => {
       </NuxtLink>
     </div>
 
-    <!-- Table View -->
+    <!-- Table View using Reusable Table Component -->
     <div v-else class="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-2xs">
       <div class="overflow-x-auto">
-        <table class="w-full text-left text-xs">
-          <thead
-            class="border-b border-slate-200 bg-slate-50/70 text-slate-500 font-medium uppercase tracking-wider text-[11px]">
-            <tr>
-              <th class="px-4 py-3">Property Name</th>
-              <th class="px-4 py-3">Location</th>
-              <th class="px-4 py-3">Units</th>
-              <th class="px-4 py-3">Price</th>
-              <th class="px-4 py-3">Status</th>
-              <th class="px-4 py-3">Tenants</th>
-              <th class="px-4 py-3 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-100">
-            <tr v-for="prop in filteredProperties" :key="prop.id" class="hover:bg-slate-50/80 transition">
-              <td class="px-4 py-3.5">
+        <Table>
+          <TableHeader class="bg-slate-50/70">
+            <TableRow class="border-b border-slate-200">
+              <TableHead class="text-[11px] font-medium uppercase tracking-wider text-slate-500">Property Name</TableHead>
+              <TableHead class="text-[11px] font-medium uppercase tracking-wider text-slate-500">Location</TableHead>
+              <TableHead class="text-[11px] font-medium uppercase tracking-wider text-slate-500">Units</TableHead>
+              <TableHead class="text-[11px] font-medium uppercase tracking-wider text-slate-500">Price</TableHead>
+              <TableHead class="text-[11px] font-medium uppercase tracking-wider text-slate-500">Status</TableHead>
+              <TableHead class="text-[11px] font-medium uppercase tracking-wider text-slate-500">Tenants</TableHead>
+              <TableHead class="text-right text-[11px] font-medium uppercase tracking-wider text-slate-500">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow v-for="prop in filteredProperties" :key="prop.id" class="hover:bg-slate-50/80 transition">
+              <TableCell class="py-3.5">
                 <div class="flex items-center gap-3">
                   <div class="h-9 w-9 rounded-lg overflow-hidden bg-slate-100 shrink-0">
                     <img :src="prop.image" class="h-full w-full object-cover" />
@@ -432,25 +419,26 @@ watch(() => route.query.view, () => {
                     {{ prop.name }}
                   </NuxtLink>
                 </div>
-              </td>
-              <td class="px-4 py-3.5 text-slate-600">{{ prop.location }}</td>
-              <td class="px-4 py-3.5 font-semibold text-slate-800">{{ prop.unitsCount }} Units</td>
-              <td class="px-4 py-3.5 font-bold text-slate-900">{{ prop.priceText }}</td>
-              <td class="px-4 py-3.5">
-                <span :class="[
-                  'inline-flex items-center gap-1 text-[11px] font-semibold',
-                  prop.statusType === 'rent' ? 'text-emerald-600' :
-                    prop.statusType === 'due' ? 'text-amber-600' : 'text-rose-500'
-                ]">
-                  <span :class="[
-                    'h-1.5 w-1.5 rounded-full',
-                    prop.statusType === 'rent' ? 'bg-emerald-500' :
-                      prop.statusType === 'due' ? 'bg-amber-500' : 'bg-rose-500'
-                  ]"></span>
+              </TableCell>
+              <TableCell class="text-slate-600">{{ prop.location }}</TableCell>
+              <TableCell class="font-semibold text-slate-800">{{ prop.unitsCount }} Units</TableCell>
+              <TableCell class="font-bold text-slate-900">{{ prop.priceText }}</TableCell>
+              <TableCell>
+                <Badge
+                  :variant="prop.statusType === 'rent' ? 'outlineSuccess' : prop.statusType === 'due' ? 'outlineWarning' : 'outlineDestructive'"
+                  class="gap-1 font-semibold text-[11px] py-0 px-2"
+                >
+                  <span
+                    :class="[
+                      'h-1.5 w-1.5 rounded-full',
+                      prop.statusType === 'rent' ? 'bg-emerald-500' :
+                        prop.statusType === 'due' ? 'bg-amber-500' : 'bg-rose-500'
+                    ]"
+                  />
                   {{ prop.statusType === 'rent' ? 'Rent' : prop.statusType === 'due' ? 'Due' : 'Empty' }}
-                </span>
-              </td>
-              <td class="px-4 py-3.5">
+                </Badge>
+              </TableCell>
+              <TableCell>
                 <div class="flex -space-x-1.5 items-center">
                   <img v-for="(avatar, i) in prop.tenants.slice(0, 3)" :key="i" :src="avatar"
                     class="h-6 w-6 rounded-full ring-2 ring-white object-cover" />
@@ -459,8 +447,8 @@ watch(() => route.query.view, () => {
                     +{{ prop.totalTenantsCount - 3 }}
                   </span>
                 </div>
-              </td>
-              <td class="px-4 py-3.5 text-right">
+              </TableCell>
+              <TableCell class="text-right">
                 <div class="flex items-center justify-end gap-1.5">
                   <Button variant="ghost" size="icon-sm" :icon="Edit"
                     class="text-slate-500 hover:text-emerald-600 hover:bg-emerald-50" @click="openEditModal(prop)"
@@ -469,177 +457,52 @@ watch(() => route.query.view, () => {
                     class="text-slate-500 hover:text-rose-600 hover:bg-rose-50" @click="openDeleteModal(prop)"
                     aria-label="Delete Property" />
                 </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+              </TableCell>
+            </TableRow>
+            <TableEmpty v-if="filteredProperties.length === 0" :colspan="7">
+              គ្មានទិន្នន័យអចលនទ្រព្យឡើយ
+            </TableEmpty>
+          </TableBody>
+        </Table>
       </div>
     </div>
 
-    <!-- ==================== ADD PROPERTY MODAL ==================== -->
-    <div v-if="isAddModalOpen"
-      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/40 backdrop-blur-xs animate-in fade-in-0">
-      <div
-        class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl animate-in zoom-in-95 duration-150">
-        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-          <h3 class="text-sm font-bold text-slate-900">Add Property</h3>
-          <button type="button" @click="isAddModalOpen = false"
-            class="text-slate-400 hover:text-slate-600 cursor-pointer">
-            ✕
-          </button>
-        </div>
-
-        <form @submit.prevent="handleAddProperty" class="mt-4 space-y-3 text-xs">
-          <div>
-            <label class="block font-medium text-slate-700 mb-1">Property Name *</label>
-            <input v-model="newForm.name" required type="text" placeholder="e.g. Whispering Pines Estate"
-              class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-emerald-500 focus:outline-none" />
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block font-medium text-slate-700 mb-1">Location</label>
-              <input v-model="newForm.location" type="text" placeholder="e.g. Tuol Kouk"
-                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-emerald-500 focus:outline-none" />
-            </div>
-            <div>
-              <label class="block font-medium text-slate-700 mb-1">Type</label>
-              <AppSelect v-model="newForm.propertyType" :options="[
-                { label: 'Apartment', value: 'Apartment' },
-                { label: 'Condo', value: 'Condo' },
-                { label: 'Villa', value: 'Villa' },
-                { label: 'Commercial', value: 'Commercial' }
-              ]" placeholder="Select type" size="sm" />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block font-medium text-slate-700 mb-1">Price Text</label>
-              <input v-model="newForm.priceText" type="text" placeholder="e.g. $280.0/Room"
-                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-emerald-500 focus:outline-none" />
-            </div>
-            <div>
-              <label class="block font-medium text-slate-700 mb-1">Units Count</label>
-              <input v-model="newForm.unitsCount" type="number"
-                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-emerald-500 focus:outline-none" />
-            </div>
-          </div>
-
-          <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
-            <Button variant="outline" size="sm" @click="isAddModalOpen = false">
-              Cancel
-            </Button>
-            <Button type="submit" variant="primary" size="sm" :loading="isSubmittingAdd" loading-text="Saving...">
-              Save Property
-            </Button>
-          </div>
-        </form>
-      </div>
-    </div>
-
-    <!-- ==================== UPDATE / EDIT PROPERTY MODAL ==================== -->
-    <div v-if="isEditModalOpen"
-      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/40 backdrop-blur-xs animate-in fade-in-0">
-      <div
-        class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl animate-in zoom-in-95 duration-150">
-        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-          <div>
-            <h3 class="text-sm font-bold text-slate-900">Update Property (កែប្រែអចលនទ្រព្យ)</h3>
-            <p class="text-[11px] text-slate-400">ID: {{ editForm.id }}</p>
-          </div>
-          <button type="button" @click="isEditModalOpen = false"
-            class="text-slate-400 hover:text-slate-600 cursor-pointer">
-            ✕
-          </button>
-        </div>
-
-        <form @submit.prevent="handleUpdateProperty" class="mt-4 space-y-3 text-xs">
-          <div>
-            <label class="block font-medium text-slate-700 mb-1">Property Name *</label>
-            <input v-model="editForm.name" required type="text"
-              class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-emerald-500 focus:outline-none" />
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block font-medium text-slate-700 mb-1">Location</label>
-              <input v-model="editForm.location" type="text"
-                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-emerald-500 focus:outline-none" />
-            </div>
-            <div>
-              <label class="block font-medium text-slate-700 mb-1">Type</label>
-              <AppSelect v-model="editForm.propertyType" :options="[
-                { label: 'Apartment', value: 'Apartment' },
-                { label: 'Condo', value: 'Condo' },
-                { label: 'Villa', value: 'Villa' },
-                { label: 'Commercial', value: 'Commercial' }
-              ]" placeholder="Select type" size="sm" />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block font-medium text-slate-700 mb-1">Price Text</label>
-              <input v-model="editForm.priceText" type="text"
-                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-emerald-500 focus:outline-none" />
-            </div>
-            <div>
-              <label class="block font-medium text-slate-700 mb-1">Units Count</label>
-              <input v-model="editForm.unitsCount" type="number"
-                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-emerald-500 focus:outline-none" />
-            </div>
-          </div>
-
-          <div>
-            <label class="block font-medium text-slate-700 mb-1">Rental Status</label>
-            <AppSelect v-model="editForm.statusType" :options="[
-              { label: 'Rent (ជួលរួច)', value: 'rent' },
-              { label: 'Due (ជិតដល់ថ្ងៃ)', value: 'due' },
-              { label: 'Empty (នៅទំនេរ)', value: 'empty' }
-            ]" size="sm" />
-          </div>
-
-          <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
-            <Button variant="outline" size="sm" @click="isEditModalOpen = false">
-              Cancel
-            </Button>
-            <Button type="submit" variant="primary" size="sm" :loading="isSubmittingEdit" loading-text="Updating...">
-              Update Changes
-            </Button>
-          </div>
-        </form>
-      </div>
-    </div>
+    <!-- ==================== PROPERTY FORM DIALOG (ADD & EDIT) ==================== -->
+    <PropertyDialog
+      v-model:open="isPropertyDialogOpen"
+      :property="selectedProperty"
+      :loading="isSubmittingProperty"
+      @save="handleSaveProperty"
+    />
 
     <!-- ==================== DELETE CONFIRMATION DIALOG ==================== -->
-    <div v-if="isDeleteModalOpen"
-      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/40 backdrop-blur-xs animate-in fade-in-0">
-      <div
-        class="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-xl animate-in zoom-in-95 duration-150 text-center">
-        <div class="mx-auto h-12 w-12 rounded-full bg-rose-50 flex items-center justify-center text-rose-600 mb-3">
-          <AlertTriangle class="h-6 w-6" />
+    <Dialog v-model:open="isDeleteModalOpen">
+      <DialogContent class="sm:max-w-sm rounded-2xl p-5 border border-slate-200 bg-white shadow-xl text-center gap-0">
+        <div class="mx-auto h-11 w-11 rounded-full bg-rose-50 flex items-center justify-center text-rose-600 mb-2.5">
+          <AlertTriangle class="h-5 w-5" />
         </div>
 
-        <h3 class="text-base font-bold text-slate-900">
-          Delete Property?
-        </h3>
-        <p class="text-xs text-slate-500 mt-2">
-          តើអ្នកពិតជាចង់លុបអចលនទ្រព្យ <span class="font-bold text-slate-800">"{{ propertyToDelete?.name }}"</span>
-          នេះមែនទេ?
-          សកម្មភាពនេះមិនអាចត្រឡប់វិញបានឡើយ។
-        </p>
+        <DialogHeader class="text-center">
+          <DialogTitle class="text-base font-bold text-slate-900">
+            Delete Property?
+          </DialogTitle>
+          <DialogDescription class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+            តើអ្នកពិតជាចង់លុបអចលនទ្រព្យ <span class="font-bold text-slate-800">"{{ propertyToDelete?.name }}"</span>
+            នេះមែនទេ?
+            សកម្មភាពនេះមិនអាចត្រឡប់វិញបានឡើយ។
+          </DialogDescription>
+        </DialogHeader>
 
-        <div class="mt-5 flex items-center justify-center gap-2">
-          <Button variant="outline" size="sm" class="flex-1" @click="isDeleteModalOpen = false">
+        <DialogFooter class="mt-4 flex sm:flex-row items-center justify-center gap-2">
+          <Button variant="outline" size="sm" class="flex-1" type="button" @click="isDeleteModalOpen = false">
             Cancel
           </Button>
           <Button variant="destructive" size="sm" class="flex-1" :loading="isSubmittingDelete"
             loading-text="Deleting..." @click="handleConfirmDelete">
             Delete
           </Button>
-        </div>
-      </div>
-    </div>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
