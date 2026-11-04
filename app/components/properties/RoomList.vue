@@ -115,8 +115,7 @@ function getTelegramUrl(phoneOrUsername?: string) {
         <!-- Occupant / Tenant Details -->
         <div class="flex-1 space-y-2.5 text-xs">
           <div v-if="room.tenantName" class="rounded-xl border border-slate-100 p-2.5 sm:p-3 bg-white flex items-center gap-2.5">
-            <img src="~/assets/icon/rental-profile.png" alt="Tenant Profile"
-              class="h-8 w-8 shrink-0 rounded-full object-cover border border-slate-100 shadow-2xs" />
+            <AppAvatar :name="room.tenantName" size="md" />
             <div class="flex-1 min-w-0 space-y-1">
               <div class="flex items-center justify-between gap-1.5">
                 <span class="truncate font-semibold text-slate-900 text-sm">{{ room.tenantName }}</span>
@@ -215,8 +214,7 @@ function getTelegramUrl(phoneOrUsername?: string) {
               </TableCell>
               <TableCell class="text-sm text-slate-800">
                 <div v-if="room.tenantName" class="flex items-center gap-2">
-                  <img src="~/assets/icon/rental-profile.png" alt="Tenant Profile"
-                    class="h-4 w-4 shrink-0 rounded-full object-cover" />
+                  <AppAvatar :name="room.tenantName" size="xs" />
                   <span class="font-medium">{{ room.tenantName }}</span>
                   <a v-if="room.tenantPhone || room.tenantTelegram"
                     :href="getTelegramUrl(room.tenantTelegram || room.tenantPhone)" target="_blank"

@@ -212,11 +212,7 @@ function getTelegramUrl(phoneOrUsername?: string) {
             <div>
               <span class="text-xs text-slate-400">អ្នកជួល៖</span>
               <div class="flex items-center gap-1.5 mt-0.5">
-                <img
-                  src="~/assets/icon/rental-profile.png"
-                  alt="Tenant Profile"
-                  class="h-4 w-4 shrink-0 rounded-full object-cover"
-                />
+                <AppAvatar size="xs" :name="room.tenant.name" />
                 <p class="font-bold text-slate-900">{{ room.tenant.name }}</p>
               </div>
             </div>
@@ -361,11 +357,7 @@ function getTelegramUrl(phoneOrUsername?: string) {
             ព័ត៌មានអ្នកជួល (Tenant Profile)
           </h3>
           <div class="flex items-center gap-3">
-            <img
-              src="~/assets/icon/rental-profile.png"
-              alt="Tenant Profile"
-              class="h-12 w-12 rounded-full object-cover border border-slate-100 shadow-2xs"
-            />
+            <AppAvatar size="xl" :name="room.tenant.name" />
             <div>
               <h4 class="font-bold text-slate-900 text-base">{{ room.tenant.name }}</h4>
               <p class="text-sm text-slate-500">{{ room.tenant.phone }}</p>

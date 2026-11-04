@@ -53,7 +53,6 @@ interface PropertyItem {
   unitsCount: number
   statusType: 'rent' | 'due' | 'empty'
   image: string
-  tenants: string[]
   totalTenantsCount: number
   propertyType: 'Apartment' | 'Condo' | 'Villa' | 'Commercial'
 }
@@ -67,11 +66,6 @@ const properties = ref<PropertyItem[]>([
     unitsCount: 24,
     statusType: 'rent',
     image: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=600&q=80',
-    tenants: [
-      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80',
-      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80',
-      'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&q=80'
-    ],
     totalTenantsCount: 20,
     propertyType: 'Apartment'
   },
@@ -165,7 +159,6 @@ function handleSaveProperty(payload: { data: PropertyItemData; isEdit: boolean }
         unitsCount: Number(data.unitsCount) || 1,
         statusType: data.statusType || 'rent',
         image: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=600&q=80',
-        tenants: [],
         totalTenantsCount: 0,
         propertyType: data.propertyType
       })
@@ -353,22 +346,6 @@ watch(() => route.query.view, () => {
               {{ prop.statusType === 'rent' ? 'Rent' : prop.statusType === 'due' ? 'Due' : 'Empty' }}
             </Badge>
           </div>
-
-          <!-- Row 4: Tenants Footer -->
-          <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between">
-            <span class="text-xs text-slate-500 font-medium">
-              Tenants
-            </span>
-
-            <div class="flex -space-x-2 overflow-hidden items-center">
-              <img v-for="(avatar, i) in prop.tenants.slice(0, 3)" :key="i" :src="avatar" alt="Tenant"
-                class="inline-block h-6 w-6 rounded-full ring-2 ring-white object-cover" />
-              <span v-if="prop.totalTenantsCount > 3"
-                class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 ring-2 ring-white text-[10px] font-bold text-slate-600">
-                +{{ prop.totalTenantsCount - 3 }}
-              </span>
-            </div>
-          </div>
         </div>
       </NuxtLink>
     </div>
@@ -384,7 +361,6 @@ watch(() => route.query.view, () => {
               <TableHead class="text-xs font-semibold uppercase tracking-wider text-slate-500">Units</TableHead>
               <TableHead class="text-xs font-semibold uppercase tracking-wider text-slate-500">Price</TableHead>
               <TableHead class="text-xs font-semibold uppercase tracking-wider text-slate-500">Status</TableHead>
-              <TableHead class="text-xs font-semibold uppercase tracking-wider text-slate-500">Tenants</TableHead>
               <TableHead class="text-right text-xs font-semibold uppercase tracking-wider text-slate-500">Actions
               </TableHead>
             </TableRow>
@@ -415,16 +391,6 @@ watch(() => route.query.view, () => {
                   ]" />
                   {{ prop.statusType === 'rent' ? 'Rent' : prop.statusType === 'due' ? 'Due' : 'Empty' }}
                 </Badge>
-              </TableCell>
-              <TableCell>
-                <div class="flex -space-x-1.5 items-center">
-                  <img v-for="(avatar, i) in prop.tenants.slice(0, 3)" :key="i" :src="avatar"
-                    class="h-6 w-6 rounded-full ring-2 ring-white object-cover" />
-                  <span v-if="prop.totalTenantsCount > 3"
-                    class="h-6 w-6 rounded-full bg-slate-100 ring-2 ring-white text-[10px] font-bold flex items-center justify-center text-slate-600">
-                    +{{ prop.totalTenantsCount - 3 }}
-                  </span>
-                </div>
               </TableCell>
               <TableCell class="text-right">
                 <div class="flex items-center justify-end gap-1.5">

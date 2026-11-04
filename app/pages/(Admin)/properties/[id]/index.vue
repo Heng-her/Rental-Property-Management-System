@@ -446,8 +446,7 @@ function handleConfirmDeleteRoom() {
               <span>{{ property.address }}</span>
             </div>
             <div class="flex items-center gap-1.5">
-              <img src="~/assets/icon/rental-profile.png" alt="Owner Profile"
-                class="h-4 w-4 shrink-0 rounded-full object-cover" />
+              <AppAvatar size="xs" :name="property.ownerName" />
               <span>ម្ចាស់៖ {{ property.ownerName }} ({{ property.ownerPhone }})</span>
             </div>
           </div>
