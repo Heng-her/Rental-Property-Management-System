@@ -1,28 +1,168 @@
 <script setup lang="ts">
-import type { PrimitiveProps } from "reka-ui"
-import type { HTMLAttributes } from "vue"
+import type { Component, HTMLAttributes } from "vue"
+import type { RouteLocationRaw } from "vue-router"
 import type { ButtonVariants } from "."
-import { Primitive } from "reka-ui"
-import { cn } from '~/lib/utils'
 import { buttonVariants } from "."
+import { cn } from '~/lib/utils'
 
-interface Props extends PrimitiveProps {
+interface Props {
   variant?: ButtonVariants["variant"]
   size?: ButtonVariants["size"]
   class?: HTMLAttributes["class"]
+  type?: 'button' | 'submit' | 'reset'
+  to?: RouteLocationRaw
+  href?: string
+  target?: string
+  disabled?: boolean
+  loading?: boolean
+  loadingText?: string
+  icon?: Component
+  iconRight?: Component
+  ariaLabel?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  as: "button",
+  variant: "primary",
+  size: "default",
+  type: "button",
+  disabled: false,
+  loading: false,
+})
+
+const iconSizeClasses = computed(() => {
+  switch (props.size) {
+    case 'xs':
+    case 'icon-xs':
+    case 'sm':
+    case 'icon-sm':
+      return 'h-3.5 w-3.5'
+    case 'lg':
+    case 'icon-lg':
+      return 'h-4.5 w-4.5'
+    case 'xl':
+      return 'h-5 w-5'
+    case 'md':
+    case 'default':
+    case 'icon':
+    case 'icon-md':
+    default:
+      return 'h-4 w-4'
+  }
 })
 </script>
 
 <template>
-  <Primitive
-    :as="as"
-    :as-child="asChild"
+  <!-- 1. NuxtLink when `to` is provided -->
+  <NuxtLink
+    v-if="to"
+    :to="to"
+    :aria-label="ariaLabel"
     :class="cn(buttonVariants({ variant, size }), props.class)"
   >
-    <slot />
-  </Primitive>
+    <!-- Left Icon / Loader -->
+    <svg
+      v-if="loading"
+      :class="['animate-spin shrink-0', iconSizeClasses]"
+      xmlns="http://www.w3.org/2000/svg"
+      fill="none"
+      viewBox="0 0 24 24"
+    >
+      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+    </svg>
+    <component
+      :is="icon"
+      v-else-if="icon"
+      :class="[iconSizeClasses, 'shrink-0']"
+    />
+    <slot name="icon" />
+
+    <!-- Label -->
+    <span v-if="loading && loadingText">{{ loadingText }}</span>
+    <slot v-else />
+
+    <!-- Right Icon -->
+    <component
+      :is="iconRight"
+      v-if="iconRight && !loading"
+      :class="[iconSizeClasses, 'shrink-0']"
+    />
+    <slot name="icon-right" />
+  </NuxtLink>
+
+  <!-- 2. Anchor tag when `href` is provided -->
+  <a
+    v-else-if="href"
+    :href="href"
+    :target="target"
+    :rel="target === '_blank' ? 'noopener noreferrer' : undefined"
+    :aria-label="ariaLabel"
+    :class="cn(buttonVariants({ variant, size }), props.class)"
+  >
+    <svg
+      v-if="loading"
+      :class="['animate-spin shrink-0', iconSizeClasses]"
+      xmlns="http://www.w3.org/2000/svg"
+      fill="none"
+      viewBox="0 0 24 24"
+    >
+      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+    </svg>
+    <component
+      :is="icon"
+      v-else-if="icon"
+      :class="[iconSizeClasses, 'shrink-0']"
+    />
+    <slot name="icon" />
+
+    <span v-if="loading && loadingText">{{ loadingText }}</span>
+    <slot v-else />
+
+    <component
+      :is="iconRight"
+      v-if="iconRight && !loading"
+      :class="[iconSizeClasses, 'shrink-0']"
+    />
+    <slot name="icon-right" />
+  </a>
+
+  <!-- 3. Standard Native Button -->
+  <button
+    v-else
+    :type="type"
+    :disabled="disabled || loading"
+    :aria-label="ariaLabel"
+    :class="cn(buttonVariants({ variant, size }), props.class)"
+  >
+    <!-- Left Icon / Loader -->
+    <svg
+      v-if="loading"
+      :class="['animate-spin shrink-0', iconSizeClasses]"
+      xmlns="http://www.w3.org/2000/svg"
+      fill="none"
+      viewBox="0 0 24 24"
+    >
+      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+    </svg>
+    <component
+      :is="icon"
+      v-else-if="icon"
+      :class="[iconSizeClasses, 'shrink-0']"
+    />
+    <slot name="icon" />
+
+    <!-- Label -->
+    <span v-if="loading && loadingText">{{ loadingText }}</span>
+    <slot v-else />
+
+    <!-- Right Icon -->
+    <component
+      :is="iconRight"
+      v-if="iconRight && !loading"
+      :class="[iconSizeClasses, 'shrink-0']"
+    />
+    <slot name="icon-right" />
+  </button>
 </template>

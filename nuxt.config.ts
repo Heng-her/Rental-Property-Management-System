@@ -24,6 +24,16 @@ export default defineNuxtConfig({
       ],
     },
   },
+  devServer: {
+    host: "0.0.0.0"
+  },
+
+  // ADD THIS VITE CONFIGURATION BLOCK
+  vite: {
+    server: {
+      allowedHosts: ['.trycloudflare.com'] // Alternatively, set to `true` to allow all hosts
+    }
+  },
 
   modules: ["@nuxtjs/tailwindcss", "@nuxtjs/i18n"],
 
