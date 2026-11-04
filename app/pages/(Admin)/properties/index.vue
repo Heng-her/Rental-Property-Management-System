@@ -225,7 +225,7 @@ watch(() => route.query.view, () => {
 </script>
 
 <template>
-  <div class="space-y-6 relative">
+  <div class="space-y-2 relative">
     <!-- Floating Toast Notification -->
     <transition enter-active-class="transform ease-out duration-300 transition"
       enter-from-class="translate-y-2 opacity-0 sm:translate-y-0 sm:translate-x-2"
@@ -240,19 +240,12 @@ watch(() => route.query.view, () => {
 
     <!-- Top Bar: Title & Right Action -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-      <h1 class="text-2xl font-bold tracking-tight text-slate-900">
-        Property
-      </h1>
 
-      <div class="flex items-center gap-3">
+      <div class="flex items-center justify-between gap-3">
         <!-- Search by Location -->
-        <div class="relative w-56 sm:w-64">
-          <Input
-            v-model="searchQuery"
-            type="text"
-            placeholder="Search by Location"
-            class="w-full rounded-xl border border-slate-200 bg-white pl-9 pr-4 text-xs text-slate-800 placeholder-slate-400 focus-visible:border-emerald-500 shadow-2xs h-9"
-          />
+        <div class="relative w-72 sm:w-64">
+          <Input v-model="searchQuery" type="text" placeholder="Search by Location"
+            class="w-full rounded-xl border border-slate-200 bg-white pl-9 pr-4 text-xs text-slate-800 placeholder-slate-400 focus-visible:border-emerald-500 shadow-2xs h-9" />
           <MapPin class="absolute left-3 top-2.5 h-4 w-4 text-slate-400 pointer-events-none" />
         </div>
 
@@ -267,7 +260,7 @@ watch(() => route.query.view, () => {
     <div class="flex flex-wrap items-center justify-between gap-4 pb-1">
       <div class="flex flex-wrap items-center gap-3 text-xs text-slate-600">
         <!-- Type Filter using Reusable AppSelect -->
-        <AppSelect v-model="selectedType" prefix="Type:" :options="[
+        <AppSelect v-model="selectedType" :options="[
           { label: 'All Properties', value: 'All' },
           { label: 'Apartments', value: 'Apartment' },
           { label: 'Condominiums', value: 'Condo' },
@@ -275,7 +268,7 @@ watch(() => route.query.view, () => {
         ]" size="sm" trigger-class="w-auto min-w-[150px] font-semibold text-slate-800" />
 
         <!-- Location Filter using Reusable AppSelect -->
-        <AppSelect v-model="selectedLocation" prefix="Location:" :options="[
+        <AppSelect v-model="selectedLocation" :options="[
           { label: 'All Locations', value: 'All' },
           { label: 'Tuol Kouk', value: 'Tuol Kouk' },
           { label: 'BKK 1', value: 'BKK 1' },
@@ -288,24 +281,14 @@ watch(() => route.query.view, () => {
 
       <!-- Grid / List Switcher Icons -->
       <div class="flex items-center gap-1 text-slate-400">
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-xs"
+        <Button type="button" variant="ghost" size="icon-xs"
           :class="viewMode === 'grid' ? 'text-emerald-600 bg-emerald-50 hover:bg-emerald-50 hover:text-emerald-600' : 'text-slate-400 hover:text-slate-600'"
-          title="Grid view"
-          @click="viewMode = 'grid'"
-        >
+          title="Grid view" @click="viewMode = 'grid'">
           <Grid class="h-4 w-4" />
         </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-xs"
+        <Button type="button" variant="ghost" size="icon-xs"
           :class="viewMode === 'table' ? 'text-emerald-600 bg-emerald-50 hover:bg-emerald-50 hover:text-emerald-600' : 'text-slate-400 hover:text-slate-600'"
-          title="List view"
-          @click="viewMode = 'table'"
-        >
+          title="List view" @click="viewMode = 'table'">
           <List class="h-4 w-4" />
         </Button>
       </div>
@@ -334,26 +317,26 @@ watch(() => route.query.view, () => {
         </div>
 
         <!-- Card Body Content: Zero mt gap, neat internal padding -->
-        <div class="p-3.5 flex-1 flex flex-col justify-between space-y-2">
+        <div class="p-4 flex-1 flex flex-col justify-between space-y-2.5">
           <!-- Row 1: Location & Price -->
-          <div class="flex items-center justify-between text-xs">
-            <div class="flex items-center gap-1 text-[11px] text-slate-500 font-medium truncate max-w-[60%]">
+          <div class="flex items-center justify-between text-xs sm:text-sm">
+            <div class="flex items-center gap-1.5 text-xs text-slate-500 font-medium truncate max-w-[60%]">
               <span class="text-slate-400">◎</span>
               <span class="truncate">{{ prop.location.split(',')[0] }}</span>
             </div>
-            <div class="text-xs font-semibold text-slate-700">
+            <div class="text-xs sm:text-sm font-bold text-slate-800">
               {{ prop.priceText }}
             </div>
           </div>
 
           <!-- Row 2: Property Title -->
-          <h3 class="text-sm font-bold text-slate-900 group-hover:text-emerald-700 transition truncate">
+          <h3 class="text-base font-bold text-slate-900 group-hover:text-emerald-700 transition truncate">
             {{ prop.name }}
           </h3>
 
           <!-- Row 3: Units Count & Status Dot -->
           <div class="flex items-center justify-between text-xs text-slate-500">
-            <div class="flex items-center gap-1.5 text-[11px] text-slate-500">
+            <div class="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
               <span class="text-slate-400">⊞</span>
               <span>{{ prop.unitsCount }} Units</span>
             </div>
@@ -361,22 +344,19 @@ watch(() => route.query.view, () => {
             <!-- Status Badge using Reusable Badge -->
             <Badge
               :variant="prop.statusType === 'rent' ? 'outlineSuccess' : prop.statusType === 'due' ? 'outlineWarning' : 'outlineDestructive'"
-              class="gap-1 text-[10px] py-0 px-2 font-semibold"
-            >
-              <span
-                :class="[
-                  'h-1.5 w-1.5 rounded-full',
-                  prop.statusType === 'rent' ? 'bg-emerald-500' :
-                    prop.statusType === 'due' ? 'bg-amber-500' : 'bg-rose-500'
-                ]"
-              />
+              class="gap-1.5 text-xs py-0.5 px-2.5 font-semibold">
+              <span :class="[
+                'h-1.5 w-1.5 rounded-full',
+                prop.statusType === 'rent' ? 'bg-emerald-500' :
+                  prop.statusType === 'due' ? 'bg-amber-500' : 'bg-rose-500'
+              ]" />
               {{ prop.statusType === 'rent' ? 'Rent' : prop.statusType === 'due' ? 'Due' : 'Empty' }}
             </Badge>
           </div>
 
           <!-- Row 4: Tenants Footer -->
-          <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
-            <span class="text-[11px] text-slate-500 font-medium">
+          <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between">
+            <span class="text-xs text-slate-500 font-medium">
               Tenants
             </span>
 
@@ -384,7 +364,7 @@ watch(() => route.query.view, () => {
               <img v-for="(avatar, i) in prop.tenants.slice(0, 3)" :key="i" :src="avatar" alt="Tenant"
                 class="inline-block h-6 w-6 rounded-full ring-2 ring-white object-cover" />
               <span v-if="prop.totalTenantsCount > 3"
-                class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 ring-2 ring-white text-[9px] font-bold text-slate-600">
+                class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 ring-2 ring-white text-[10px] font-bold text-slate-600">
                 +{{ prop.totalTenantsCount - 3 }}
               </span>
             </div>
@@ -399,17 +379,18 @@ watch(() => route.query.view, () => {
         <Table>
           <TableHeader class="bg-slate-50/70">
             <TableRow class="border-b border-slate-200">
-              <TableHead class="text-[11px] font-medium uppercase tracking-wider text-slate-500">Property Name</TableHead>
-              <TableHead class="text-[11px] font-medium uppercase tracking-wider text-slate-500">Location</TableHead>
-              <TableHead class="text-[11px] font-medium uppercase tracking-wider text-slate-500">Units</TableHead>
-              <TableHead class="text-[11px] font-medium uppercase tracking-wider text-slate-500">Price</TableHead>
-              <TableHead class="text-[11px] font-medium uppercase tracking-wider text-slate-500">Status</TableHead>
-              <TableHead class="text-[11px] font-medium uppercase tracking-wider text-slate-500">Tenants</TableHead>
-              <TableHead class="text-right text-[11px] font-medium uppercase tracking-wider text-slate-500">Actions</TableHead>
+              <TableHead class="text-xs font-semibold uppercase tracking-wider text-slate-500">Property Name</TableHead>
+              <TableHead class="text-xs font-semibold uppercase tracking-wider text-slate-500">Location</TableHead>
+              <TableHead class="text-xs font-semibold uppercase tracking-wider text-slate-500">Units</TableHead>
+              <TableHead class="text-xs font-semibold uppercase tracking-wider text-slate-500">Price</TableHead>
+              <TableHead class="text-xs font-semibold uppercase tracking-wider text-slate-500">Status</TableHead>
+              <TableHead class="text-xs font-semibold uppercase tracking-wider text-slate-500">Tenants</TableHead>
+              <TableHead class="text-right text-xs font-semibold uppercase tracking-wider text-slate-500">Actions
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            <TableRow v-for="prop in filteredProperties" :key="prop.id" class="hover:bg-slate-50/80 transition">
+            <TableRow v-for="prop in filteredProperties" :key="prop.id" class="hover:bg-slate-50/80 transition text-sm">
               <TableCell class="py-3.5">
                 <div class="flex items-center gap-3">
                   <div class="h-9 w-9 rounded-lg overflow-hidden bg-slate-100 shrink-0">
@@ -426,15 +407,12 @@ watch(() => route.query.view, () => {
               <TableCell>
                 <Badge
                   :variant="prop.statusType === 'rent' ? 'outlineSuccess' : prop.statusType === 'due' ? 'outlineWarning' : 'outlineDestructive'"
-                  class="gap-1 font-semibold text-[11px] py-0 px-2"
-                >
-                  <span
-                    :class="[
-                      'h-1.5 w-1.5 rounded-full',
-                      prop.statusType === 'rent' ? 'bg-emerald-500' :
-                        prop.statusType === 'due' ? 'bg-amber-500' : 'bg-rose-500'
-                    ]"
-                  />
+                  class="gap-1.5 font-semibold text-xs py-0.5 px-2.5">
+                  <span :class="[
+                    'h-1.5 w-1.5 rounded-full',
+                    prop.statusType === 'rent' ? 'bg-emerald-500' :
+                      prop.statusType === 'due' ? 'bg-amber-500' : 'bg-rose-500'
+                  ]" />
                   {{ prop.statusType === 'rent' ? 'Rent' : prop.statusType === 'due' ? 'Due' : 'Empty' }}
                 </Badge>
               </TableCell>
@@ -443,7 +421,7 @@ watch(() => route.query.view, () => {
                   <img v-for="(avatar, i) in prop.tenants.slice(0, 3)" :key="i" :src="avatar"
                     class="h-6 w-6 rounded-full ring-2 ring-white object-cover" />
                   <span v-if="prop.totalTenantsCount > 3"
-                    class="h-6 w-6 rounded-full bg-slate-100 ring-2 ring-white text-[9px] font-bold flex items-center justify-center text-slate-600">
+                    class="h-6 w-6 rounded-full bg-slate-100 ring-2 ring-white text-[10px] font-bold flex items-center justify-center text-slate-600">
                     +{{ prop.totalTenantsCount - 3 }}
                   </span>
                 </div>
@@ -468,12 +446,8 @@ watch(() => route.query.view, () => {
     </div>
 
     <!-- ==================== PROPERTY FORM DIALOG (ADD & EDIT) ==================== -->
-    <PropertyDialog
-      v-model:open="isPropertyDialogOpen"
-      :property="selectedProperty"
-      :loading="isSubmittingProperty"
-      @save="handleSaveProperty"
-    />
+    <PropertyDialog v-model:open="isPropertyDialogOpen" :property="selectedProperty" :loading="isSubmittingProperty"
+      @save="handleSaveProperty" />
 
     <!-- ==================== DELETE CONFIRMATION DIALOG ==================== -->
     <Dialog v-model:open="isDeleteModalOpen">
@@ -483,22 +457,23 @@ watch(() => route.query.view, () => {
         </div>
 
         <DialogHeader class="text-center">
-          <DialogTitle class="text-base font-bold text-slate-900">
+          <DialogTitle class="text-base sm:text-lg font-bold text-slate-900">
             Delete Property?
           </DialogTitle>
-          <DialogDescription class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+          <DialogDescription class="text-xs sm:text-sm text-slate-500 mt-2 leading-relaxed">
             តើអ្នកពិតជាចង់លុបអចលនទ្រព្យ <span class="font-bold text-slate-800">"{{ propertyToDelete?.name }}"</span>
             នេះមែនទេ?
             សកម្មភាពនេះមិនអាចត្រឡប់វិញបានឡើយ។
           </DialogDescription>
         </DialogHeader>
 
-        <DialogFooter class="mt-4 flex sm:flex-row items-center justify-center gap-2">
-          <Button variant="outline" size="sm" class="flex-1" type="button" @click="isDeleteModalOpen = false">
+        <DialogFooter class="mt-5 flex flex-row items-center justify-center gap-2.5">
+          <Button variant="outline" size="md" class="flex-1 h-10 text-sm font-semibold rounded-xl" type="button"
+            @click="isDeleteModalOpen = false">
             Cancel
           </Button>
-          <Button variant="destructive" size="sm" class="flex-1" :loading="isSubmittingDelete"
-            loading-text="Deleting..." @click="handleConfirmDelete">
+          <Button variant="destructive" size="md" class="flex-1 h-10 text-sm font-semibold rounded-xl"
+            :loading="isSubmittingDelete" loading-text="Deleting..." @click="handleConfirmDelete">
             Delete
           </Button>
         </DialogFooter>

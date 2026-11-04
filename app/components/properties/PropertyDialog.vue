@@ -10,6 +10,7 @@ import {
 } from '~/components/ui/dialog'
 import Button from '~/components/ui/button/Button.vue'
 import AppSelect from '~/components/ui/AppSelect.vue'
+import Input from '~/components/ui/input/Input.vue'
 
 export interface PropertyItemData {
   id?: string
@@ -105,38 +106,38 @@ function handleSubmit() {
   <Dialog v-model:open="isOpen">
     <DialogContent class="sm:max-w-md rounded-2xl p-5 border border-slate-200 bg-white shadow-xl gap-0">
       <DialogHeader class="pb-3 border-b border-slate-100 text-left">
-        <DialogTitle class="text-sm font-bold text-slate-900">
+        <DialogTitle class="text-base font-bold text-slate-900">
           {{ isEdit ? 'Update Property (កែប្រែអចលនទ្រព្យ)' : 'Add Property (បន្ថែមអចលនទ្រព្យ)' }}
         </DialogTitle>
-        <DialogDescription class="text-xs text-slate-400">
+        <DialogDescription class="text-xs sm:text-sm text-slate-500">
           {{ isEdit ? `ID: ${form.id}` : 'បញ្ចូលព័ត៌មានដើម្បីបង្កើតអចលនទ្រព្យថ្មី' }}
         </DialogDescription>
       </DialogHeader>
 
-      <form @submit.prevent="handleSubmit" class="pt-3 space-y-3 text-xs">
+      <form @submit.prevent="handleSubmit" class="pt-4 space-y-3.5 text-sm">
         <div>
-          <label class="block font-medium text-slate-700 mb-1">Property Name *</label>
-          <input
+          <label class="block text-xs sm:text-sm font-medium text-slate-700 mb-1.5">Property Name *</label>
+          <Input
             v-model="form.name"
             required
             type="text"
             placeholder="e.g. Whispering Pines Estate"
-            class="w-full h-9 rounded-xl border border-slate-200 px-3 text-xs focus:border-emerald-500 focus:outline-none transition"
+            class="h-9 rounded-xl border-slate-200 text-xs sm:text-sm"
           />
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block font-medium text-slate-700 mb-1">Location</label>
-            <input
+            <label class="block text-xs sm:text-sm font-medium text-slate-700 mb-1.5">Location</label>
+            <Input
               v-model="form.location"
               type="text"
               placeholder="e.g. Tuol Kouk"
-              class="w-full h-9 rounded-xl border border-slate-200 px-3 text-xs focus:border-emerald-500 focus:outline-none transition"
+              class="h-9 rounded-xl border-slate-200 text-xs sm:text-sm"
             />
           </div>
           <div>
-            <label class="block font-medium text-slate-700 mb-1">Type</label>
+            <label class="block text-xs sm:text-sm font-medium text-slate-700 mb-1.5">Type</label>
             <AppSelect
               v-model="form.propertyType"
               :options="[
@@ -153,26 +154,26 @@ function handleSubmit() {
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block font-medium text-slate-700 mb-1">Price Text</label>
-            <input
+            <label class="block text-xs sm:text-sm font-medium text-slate-700 mb-1.5">Price Text</label>
+            <Input
               v-model="form.priceText"
               type="text"
               placeholder="e.g. $280.0/Room"
-              class="w-full h-9 rounded-xl border border-slate-200 px-3 text-xs focus:border-emerald-500 focus:outline-none transition"
+              class="h-9 rounded-xl border-slate-200 text-xs sm:text-sm"
             />
           </div>
           <div>
-            <label class="block font-medium text-slate-700 mb-1">Units Count</label>
-            <input
+            <label class="block text-xs sm:text-sm font-medium text-slate-700 mb-1.5">Units Count</label>
+            <Input
               v-model="form.unitsCount"
               type="number"
-              class="w-full h-9 rounded-xl border border-slate-200 px-3 text-xs focus:border-emerald-500 focus:outline-none transition"
+              class="h-9 rounded-xl border-slate-200 text-xs sm:text-sm"
             />
           </div>
         </div>
 
         <div v-if="isEdit">
-          <label class="block font-medium text-slate-700 mb-1">Rental Status</label>
+          <label class="block text-xs sm:text-sm font-medium text-slate-700 mb-1.5">Rental Status</label>
           <AppSelect
             v-model="form.statusType"
             :options="[
@@ -184,14 +185,15 @@ function handleSubmit() {
           />
         </div>
 
-        <DialogFooter class="pt-3 border-t border-slate-100 flex justify-end gap-2">
-          <Button variant="outline" size="sm" type="button" @click="isOpen = false">
+        <DialogFooter class="pt-4 border-t border-slate-100 flex items-center justify-end gap-2.5 mt-4">
+          <Button variant="outline" size="md" class="h-10 px-4 text-sm font-semibold rounded-xl" type="button" @click="isOpen = false">
             Cancel
           </Button>
           <Button
             type="submit"
             variant="primary"
-            size="sm"
+            size="md"
+            class="h-10 px-5 text-sm font-semibold rounded-xl"
             :loading="loading"
             :loading-text="isEdit ? 'Updating...' : 'Saving...'"
           >

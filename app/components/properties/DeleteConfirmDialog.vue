@@ -51,10 +51,10 @@ const isOpen = computed({
       </div>
 
       <DialogHeader class="text-center">
-        <DialogTitle class="text-base font-bold text-slate-900">
+        <DialogTitle class="text-base sm:text-lg font-bold text-slate-900">
           {{ title }}
         </DialogTitle>
-        <DialogDescription class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+        <DialogDescription class="text-xs sm:text-sm text-slate-500 mt-2 leading-relaxed">
           <slot>
             {{ description }}
             <span v-if="itemName" class="font-bold text-slate-800">"{{ itemName }}"</span>
@@ -62,14 +62,20 @@ const isOpen = computed({
         </DialogDescription>
       </DialogHeader>
 
-      <DialogFooter class="mt-4 flex sm:flex-row items-center justify-center gap-2">
-        <Button variant="outline" size="sm" class="flex-1" type="button" @click="isOpen = false">
+      <DialogFooter class="mt-5 flex flex-row items-center justify-center gap-2.5">
+        <Button
+          variant="outline"
+          size="md"
+          class="flex-1 h-10 text-sm font-semibold rounded-xl"
+          type="button"
+          @click="isOpen = false"
+        >
           {{ cancelText }}
         </Button>
         <Button
           variant="destructive"
-          size="sm"
-          class="flex-1"
+          size="md"
+          class="flex-1 h-10 text-sm font-semibold rounded-xl"
           :loading="loading"
           @click="emit('confirm')"
         >
@@ -79,4 +85,3 @@ const isOpen = computed({
     </DialogContent>
   </Dialog>
 </template>
-

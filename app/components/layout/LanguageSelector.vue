@@ -61,27 +61,10 @@ function changeLanguage(code: 'kh' | 'en') {
       ]">
         <!-- Current Language Flag -->
         <span class="flex items-center shrink-0">
-          <!-- Cambodia Flag SVG -->
-          <svg v-if="currentLanguage.code === 'kh'"
-            class="h-3.5 w-5 rounded-xs shadow-2xs border border-slate-200/60 overflow-hidden shrink-0"
-            viewBox="0 0 24 16" fill="none">
-            <rect width="24" height="16" fill="#032EA6" />
-            <rect y="4" width="24" height="8" fill="#E01A22" />
-            <!-- Angkor Wat silhouette -->
-            <path
-              d="M6 11.5h12v.6H6z M7.5 10.5h9v.6h-9z M8.2 10.5l.9-3.2.9 3.2z M11.1 10.5l.9-4.2.9 4.2z M14 10.5l.9-3.2.9 3.2z"
-              fill="#FFFFFF" />
-          </svg>
-
-          <!-- UK Flag SVG -->
-          <svg v-else class="h-3.5 w-5 rounded-xs shadow-2xs border border-slate-200/60 overflow-hidden shrink-0"
-            viewBox="0 0 24 16" fill="none">
-            <rect width="24" height="16" fill="#012169" />
-            <path d="M0 0l24 16m0-16L0 16" stroke="#FFFFFF" stroke-width="2.5" />
-            <path d="M0 0l24 16m0-16L0 16" stroke="#C8102E" stroke-width="1.5" />
-            <path d="M12 0v16M0 8h24" stroke="#FFFFFF" stroke-width="4.5" />
-            <path d="M12 0v16M0 8h24" stroke="#C8102E" stroke-width="2.5" />
-          </svg>
+          <AppIcon
+            :name="currentLanguage.code === 'kh' ? 'flagKh' : 'flagEn'"
+            class="h-3.5 w-5 rounded-xs shadow-2xs border border-slate-200/60"
+          />
         </span>
 
         <!-- Current Language Text -->
@@ -113,23 +96,10 @@ function changeLanguage(code: 'kh' | 'en') {
           <div class="flex items-center gap-2.5 min-w-0">
             <!-- Flag -->
             <span class="flex items-center shrink-0">
-              <svg v-if="lang.code === 'kh'"
-                class="h-4 w-5.5 rounded-xs shadow-2xs border border-slate-200/60 overflow-hidden shrink-0"
-                viewBox="0 0 24 16" fill="none">
-                <rect width="24" height="16" fill="#032EA6" />
-                <rect y="4" width="24" height="8" fill="#E01A22" />
-                <path
-                  d="M6 11.5h12v.6H6z M7.5 10.5h9v.6h-9z M8.2 10.5l.9-3.2.9 3.2z M11.1 10.5l.9-4.2.9 4.2z M14 10.5l.9-3.2.9 3.2z"
-                  fill="#FFFFFF" />
-              </svg>
-              <svg v-else class="h-4 w-5.5 rounded-xs shadow-2xs border border-slate-200/60 overflow-hidden shrink-0"
-                viewBox="0 0 24 16" fill="none">
-                <rect width="24" height="16" fill="#012169" />
-                <path d="M0 0l24 16m0-16L0 16" stroke="#FFFFFF" stroke-width="2.5" />
-                <path d="M0 0l24 16m0-16L0 16" stroke="#C8102E" stroke-width="1.5" />
-                <path d="M12 0v16M0 8h24" stroke="#FFFFFF" stroke-width="4.5" />
-                <path d="M12 0v16M0 8h24" stroke="#C8102E" stroke-width="2.5" />
-              </svg>
+              <AppIcon
+                :name="lang.code === 'kh' ? 'flagKh' : 'flagEn'"
+                class="h-4 w-5.5 rounded-xs shadow-2xs border border-slate-200/60"
+              />
             </span>
 
             <!-- Labels -->

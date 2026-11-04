@@ -56,15 +56,15 @@ const totalAmount = computed(() => {
   <Dialog v-model:open="isOpen">
     <DialogContent class="sm:max-w-md rounded-2xl p-5 border border-slate-200 bg-white shadow-xl gap-0">
       <DialogHeader class="pb-3 border-b border-slate-100 text-left">
-        <DialogTitle class="text-sm font-bold text-slate-900">
+        <DialogTitle class="text-base font-bold text-slate-900">
           ចេញវិក្កយបត្រថ្មីសម្រាប់បន្ទប់ {{ roomNumber }}
         </DialogTitle>
-        <DialogDescription class="text-xs text-slate-400">
+        <DialogDescription class="text-xs sm:text-sm text-slate-500">
           ពិនិត្យមើលការគណនាថ្លៃជួល និងថ្លៃទឹកភ្លើងមុនចេញវិក្កយបត្រ
         </DialogDescription>
       </DialogHeader>
 
-      <div class="space-y-2 text-xs pt-3">
+      <div class="space-y-2.5 text-sm pt-4">
         <div class="flex justify-between py-1.5 border-b border-slate-100">
           <span class="text-slate-600">ថ្លៃជួលបន្ទប់៖</span>
           <span class="font-bold text-slate-900">${{ roomPrice }}.00</span>
@@ -77,19 +77,26 @@ const totalAmount = computed(() => {
           <span class="text-slate-600">ថ្លៃទឹក ({{ waterUsage }} m³):</span>
           <span class="font-bold text-slate-900">${{ waterCost }}</span>
         </div>
-        <div class="flex justify-between py-2 text-sm font-bold text-emerald-700 bg-emerald-50/70 rounded-xl px-3 mt-2">
+        <div class="flex justify-between py-2.5 text-base font-bold text-emerald-700 bg-emerald-50/70 rounded-xl px-3.5 mt-2.5">
           <span>សរុបត្រូវទូទាត់៖</span>
           <span>${{ totalAmount }}</span>
         </div>
       </div>
 
-      <DialogFooter class="pt-4 border-t border-slate-100 mt-4 flex justify-end gap-2">
-        <Button variant="outline" size="sm" type="button" @click="isOpen = false">
+      <DialogFooter class="pt-4 border-t border-slate-100 mt-5 flex items-center justify-end gap-2.5">
+        <Button
+          variant="outline"
+          size="md"
+          class="h-10 px-4 text-sm font-semibold rounded-xl"
+          type="button"
+          @click="isOpen = false"
+        >
           បិទ
         </Button>
         <Button
           variant="primary"
-          size="sm"
+          size="md"
+          class="h-10 px-5 text-sm font-semibold rounded-xl"
           type="button"
           :loading="loading"
           @click="emit('generate')"

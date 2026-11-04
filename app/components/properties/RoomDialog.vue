@@ -10,6 +10,7 @@ import {
 } from '~/components/ui/dialog'
 import Button from '~/components/ui/button/Button.vue'
 import AppSelect from '~/components/ui/AppSelect.vue'
+import Input from '~/components/ui/input/Input.vue'
 
 export interface RoomFormData {
   id?: string
@@ -110,95 +111,70 @@ function handleSubmit() {
   <Dialog v-model:open="isOpen">
     <DialogContent class="sm:max-w-md rounded-2xl p-5 border border-slate-200 bg-white shadow-xl gap-0">
       <DialogHeader class="pb-3 border-b border-slate-100 text-left">
-        <DialogTitle class="text-sm font-bold text-slate-900">
+        <DialogTitle class="text-base font-bold text-slate-900">
           {{ isEdit ? `កែប្រែបន្ទប់ (Edit Room ${form.roomNumber})` : 'បន្ថែមបន្ទប់ថ្មី (Add Room)' }}
         </DialogTitle>
-        <DialogDescription class="text-xs text-slate-400">
+        <DialogDescription class="text-xs sm:text-sm text-slate-500">
           {{ isEdit ? `កែប្រែព័ត៌មានបន្ទប់ ${form.roomNumber}` : `បំពេញព័ត៌មានបន្ទប់ថ្មីក្នុង ${propertyName}` }}
         </DialogDescription>
       </DialogHeader>
 
-      <form @submit.prevent="handleSubmit" class="pt-3 space-y-3 text-xs">
+      <form @submit.prevent="handleSubmit" class="pt-4 space-y-3.5 text-sm">
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block font-medium text-slate-700 mb-1">លេខបន្ទប់ (Room #) *</label>
-            <input
-              v-model="form.roomNumber"
-              required
-              type="text"
-              placeholder="ឧ. A-105"
-              class="w-full h-9 rounded-xl border border-slate-200 px-3 text-xs focus:border-emerald-500 focus:outline-none transition uppercase"
-            />
+            <label class="block text-xs sm:text-sm font-medium text-slate-700 mb-1.5">លេខបន្ទប់ (Room #) *</label>
+            <Input v-model="form.roomNumber" required type="text" placeholder="ឧ. A-105"
+              class="h-9 rounded-xl border-slate-200 text-xs sm:text-sm uppercase" />
           </div>
           <div>
-            <label class="block font-medium text-slate-700 mb-1">ជាន់ទី (Floor)</label>
-            <AppSelect
-              v-model="form.floor"
-              :options="[
-                { label: 'ជាន់ទី ១', value: 1 },
-                { label: 'ជាន់ទី ២', value: 2 },
-                { label: 'ជាន់ទី ៣', value: 3 },
-                { label: 'ជាន់ទី ៤', value: 4 }
-              ]"
-              size="sm"
-            />
+            <label class="block text-xs sm:text-sm font-medium text-slate-700 mb-1.5">ជាន់ទី (Floor)</label>
+            <AppSelect v-model="form.floor" :options="[
+              { label: 'ជាន់ទី ១', value: 1 },
+              { label: 'ជាន់ទី ២', value: 2 },
+              { label: 'ជាន់ទី ៣', value: 3 },
+              { label: 'ជាន់ទី ៤', value: 4 }
+            ]" size="sm" />
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block font-medium text-slate-700 mb-1">ប្រភេទបន្ទប់</label>
-            <AppSelect
-              v-model="form.type"
-              :options="[
-                { label: 'Studio', value: 'Studio' },
-                { label: '1 Bedroom', value: '1 Bedroom' },
-                { label: '2 Bedrooms', value: '2 Bedrooms' },
-                { label: 'Penthouse', value: 'Penthouse' }
-              ]"
-              size="sm"
-            />
+            <label class="block text-xs sm:text-sm font-medium text-slate-700 mb-1.5">ប្រភេទបន្ទប់</label>
+            <AppSelect v-model="form.type" :options="[
+              { label: 'Studio', value: 'Studio' },
+              { label: '1 Bedroom', value: '1 Bedroom' },
+              { label: '2 Bedrooms', value: '2 Bedrooms' },
+              { label: 'Penthouse', value: 'Penthouse' }
+            ]" size="sm" />
           </div>
           <div>
-            <label class="block font-medium text-slate-700 mb-1">ទំហំ (m²)</label>
-            <input
-              v-model="form.areaM2"
-              type="number"
-              class="w-full h-9 rounded-xl border border-slate-200 px-3 text-xs focus:border-emerald-500 focus:outline-none transition"
-            />
+            <label class="block text-xs sm:text-sm font-medium text-slate-700 mb-1.5">ទំហំ (m²)</label>
+            <Input v-model="form.areaM2" type="number" class="h-9 rounded-xl border-slate-200 text-xs sm:text-sm" />
           </div>
         </div>
 
         <div :class="isEdit ? 'grid grid-cols-2 gap-3' : ''">
           <div>
-            <label class="block font-medium text-slate-700 mb-1">តម្លៃជួលប្រចាំខែ (USD) *</label>
-            <input
-              v-model="form.price"
-              required
-              type="number"
-              class="w-full h-9 rounded-xl border border-slate-200 px-3 text-xs focus:border-emerald-500 focus:outline-none transition"
-            />
+            <label class="block text-xs sm:text-sm font-medium text-slate-700 mb-1.5">តម្លៃជួលប្រចាំខែ (USD) *</label>
+            <Input v-model="form.price" required type="number"
+              class="h-9 rounded-xl border-slate-200 text-xs sm:text-sm" />
           </div>
           <div v-if="isEdit">
-            <label class="block font-medium text-slate-700 mb-1">ស្ថានភាព (Status)</label>
-            <AppSelect
-              v-model="form.status"
-              :options="[
-                { label: 'ទំនេរ (Available)', value: 'Available' },
-                { label: 'ជួលរួច (Occupied)', value: 'Occupied' },
-                { label: 'កក់ទុក (Reserved)', value: 'Reserved' },
-                { label: 'កំពុងជួសជុល (Maintenance)', value: 'Maintenance' }
-              ]"
-              size="sm"
-            />
+            <label class="block text-xs sm:text-sm font-medium text-slate-700 mb-1.5">ស្ថានភាព (Status)</label>
+            <AppSelect v-model="form.status" :options="[
+              { label: 'ទំនេរ (Available)', value: 'Available' },
+              { label: 'ជួលរួច (Occupied)', value: 'Occupied' },
+              { label: 'កក់ទុក (Reserved)', value: 'Reserved' },
+              { label: 'កំពុងជួសជុល (Maintenance)', value: 'Maintenance' }
+            ]" size="sm" />
           </div>
         </div>
 
-        <DialogFooter class="pt-3 border-t border-slate-100 flex justify-end gap-2">
-          <Button variant="outline" size="sm" type="button" @click="isOpen = false">
+        <DialogFooter class="pt-4 border-t border-slate-100 flex items-center justify-end gap-2.5 mt-4">
+          <Button variant="outline" size="md" type="button" @click="isOpen = false">
             បោះបង់
           </Button>
-          <Button type="submit" variant="primary" size="sm" :loading="loading">
+          <Button type="submit" variant="primary" size="md" :loading="loading">
             {{ isEdit ? 'ធ្វើបច្ចុប្បន្នភាព (Update)' : 'រក្សាទុក (Save)' }}
           </Button>
         </DialogFooter>
@@ -206,4 +182,3 @@ function handleSubmit() {
     </DialogContent>
   </Dialog>
 </template>
-

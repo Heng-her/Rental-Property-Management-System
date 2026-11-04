@@ -6,7 +6,6 @@ import {
   Search,
   DoorOpen,
   MapPin,
-  Users,
   Grid,
   List,
   ChevronRight,
@@ -23,15 +22,7 @@ import AppTabs, { type TabItem } from '~/components/ui/AppTabs.vue'
 import Badge from '~/components/ui/badge/Badge.vue'
 import Button from '~/components/ui/button/Button.vue'
 import Input from '~/components/ui/input/Input.vue'
-import {
-  Table,
-  TableHeader,
-  TableBody,
-  TableRow,
-  TableHead,
-  TableCell,
-  TableEmpty
-} from '~/components/ui/table'
+import RoomList, { type RoomItem } from '~/components/properties/RoomList.vue'
 import RoomDialog, { type RoomFormData } from '~/components/properties/RoomDialog.vue'
 import DeleteConfirmDialog from '~/components/properties/DeleteConfirmDialog.vue'
 import PropertyEditDialog, { type PropertyEditFormData } from '~/components/properties/PropertyEditDialog.vue'
@@ -51,7 +42,7 @@ useHead({
 // Current Property Mock Data
 const property = ref({
   id: propertyId.value,
-  name: 'អាផាតមិន សាន់រ៉ាយស៍ (Sunrise Luxury Apartment)',
+  name: 'Sunrise Luxury Apartment',
   nameEn: 'Sunrise Luxury Apartment',
   typeLabelKh: 'អាផាតមិនជួល',
   address: 'ផ្លូវ 315, សង្កាត់បឹងកក់ ២, ខណ្ឌទួលគោក, រាជធានីភ្នំពេញ',
@@ -79,22 +70,6 @@ function showToast(message: string) {
 const activeTab = ref<'rooms' | 'floors' | 'meters' | 'details'>('rooms')
 
 // Rooms Data for this Property
-interface RoomItem {
-  id: string
-  roomNumber: string
-  floor: number
-  type: string
-  areaM2: number
-  price: number
-  status: 'Available' | 'Occupied' | 'Reserved' | 'Maintenance'
-  statusLabelKh: string
-  tenantName?: string
-  tenantPhone?: string
-  contractEndDate?: string
-  electricityReading: number
-  waterReading: number
-}
-
 const rooms = ref<RoomItem[]>([
   {
     id: 'room-101',
@@ -442,65 +417,48 @@ function handleConfirmDeleteRoom() {
     </transition>
 
     <!-- Top Navigation & Breadcrumb -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div class="flex items-center gap-2">
-        <NuxtLink to="/properties?view=list"
-          class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-emerald-700 transition rounded-lg hover:bg-slate-100 px-2 py-1">
-          <ArrowLeft class="h-4 w-4" />
-          <span>Properties ទាំងអស់</span>
-        </NuxtLink>
-        <span class="text-slate-300">/</span>
-        <span class="text-xs font-bold text-slate-800">{{ property.nameEn }}</span>
-      </div>
+    <div class="flex items-center justify-between gap-2.5 sm:gap-3">
+      <NuxtLink to="/properties?view=list"
+        class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-emerald-700 transition rounded-lg hover:bg-slate-100 px-2.5 py-1 bg-accent shrink-0">
+        <ArrowLeft class="h-4 w-4" />
+        <span>ត្រឡប់</span>
+      </NuxtLink>
 
-      <!-- Quick Header Action Buttons -->
-      <div class="flex items-center gap-2">
-        <!-- Edit Property -->
-        <Button type="button" variant="outline" size="sm" @click="openEditPropertyModal">
-          <Edit class="h-3.5 w-3.5 text-slate-500" />
-          <span>Edit</span>
-        </Button>
-
-        <!-- Delete Property -->
-        <Button type="button" variant="outline" size="sm"
-          class="text-rose-600 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200"
-          @click="isDeletePropertyModalOpen = true">
-          <Trash2 class="h-3.5 w-3.5 text-rose-500" />
-          <span>Delete</span>
-        </Button>
-
-        <!-- Add Room -->
-        <Button type="button" variant="primary" size="sm" @click="openAddRoomModal">
-          <Plus class="h-4 w-4" />
-          <span>បន្ថែមបន្ទប់ថ្មី (Add Room)</span>
-        </Button>
-      </div>
+      <!-- Add room -->
+      <Button type="button" variant="primary" size="sm" class="shrink-0" @click="openAddRoomModal">
+        <Plus class="h-4 w-4" />
+        <span>បន្ថែមបន្ទប់ថ្មី (Add Room)</span>
+      </Button>
     </div>
 
     <!-- Hero / Property Overview Card -->
     <div class="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-2xs">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <!-- Property Info Left -->
-        <div class="space-y-2">
+        <div class="space-y-2.5">
           <div class="flex flex-wrap items-center gap-2">
             <span
-              class="rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700 ring-1 ring-emerald-600/20">
+              class="rounded-lg bg-emerald-50 px-2.5 py-1 text-xs sm:text-sm font-bold text-emerald-700 ring-1 ring-emerald-600/20">
               {{ property.typeLabelKh }}
             </span>
             <span class="text-xs text-slate-400 font-mono">ID: {{ property.id }}</span>
           </div>
 
-          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
             {{ property.name }}
           </h1>
 
-          <div class="flex flex-wrap items-center gap-y-1 gap-x-4 text-xs text-slate-500">
-            <div class="flex items-center gap-1">
-              <MapPin class="h-3.5 w-3.5 text-slate-400" />
+          <div class="flex flex-wrap items-center gap-y-1.5 gap-x-4 text-xs sm:text-sm text-slate-500">
+            <div class="flex items-center gap-1.5">
+              <MapPin class="h-4 w-4 text-slate-400 shrink-0" />
               <span>{{ property.address }}</span>
             </div>
-            <div class="flex items-center gap-1">
-              <Users class="h-3.5 w-3.5 text-slate-400" />
+            <div class="flex items-center gap-1.5">
+              <img
+                src="~/assets/icon/rental-profile.png"
+                alt="Owner Profile"
+                class="h-4 w-4 shrink-0 rounded-full object-cover"
+              />
               <span>ម្ចាស់៖ {{ property.ownerName }} ({{ property.ownerPhone }})</span>
             </div>
           </div>
@@ -508,21 +466,22 @@ function handleConfirmDeleteRoom() {
 
         <!-- KPI Mini Stats Right -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 shrink-0">
-          <div class="rounded-xl border border-slate-100 bg-slate-50 p-2.5 text-center min-w-24">
-            <div class="text-[10px] font-medium text-slate-500 uppercase">បន្ទប់សរុប</div>
-            <div class="text-lg font-bold text-slate-900">{{ rooms.length }}</div>
+          <div class="rounded-xl border border-slate-100 bg-slate-50 p-3 text-center min-w-28">
+            <div class="text-xs font-semibold text-slate-500 uppercase tracking-wide">បន្ទប់សរុប</div>
+            <div class="text-xl sm:text-2xl font-bold text-slate-900 mt-0.5">{{ rooms.length }}</div>
           </div>
-          <div class="rounded-xl border border-sky-100 bg-sky-50/60 p-2.5 text-center min-w-24">
-            <div class="text-[10px] font-semibold text-sky-700 uppercase">ជួលរួច</div>
-            <div class="text-lg font-bold text-sky-700">{{ occupiedCount }}</div>
+          <div class="rounded-xl border border-sky-100 bg-sky-50/60 p-3 text-center min-w-28">
+            <div class="text-xs font-semibold text-sky-700 uppercase tracking-wide">ជួលរួច</div>
+            <div class="text-xl sm:text-2xl font-bold text-sky-700 mt-0.5">{{ occupiedCount }}</div>
           </div>
-          <div class="rounded-xl border border-emerald-100 bg-emerald-50/60 p-2.5 text-center min-w-24">
-            <div class="text-[10px] font-semibold text-emerald-700 uppercase">ទំនេរ</div>
-            <div class="text-lg font-bold text-emerald-700">{{ availableCount }}</div>
+          <div class="rounded-xl border border-emerald-100 bg-emerald-50/60 p-3 text-center min-w-28">
+            <div class="text-xs font-semibold text-emerald-700 uppercase tracking-wide">ទំនេរ</div>
+            <div class="text-xl sm:text-2xl font-bold text-emerald-700 mt-0.5">{{ availableCount }}</div>
           </div>
-          <div class="rounded-xl border border-amber-100 bg-amber-50/60 p-2.5 text-center min-w-24">
-            <div class="text-[10px] font-semibold text-amber-700 uppercase">កក់ / ជួសជុល</div>
-            <div class="text-lg font-bold text-amber-700">{{ reservedCount + maintenanceCount }}</div>
+          <div class="rounded-xl border border-amber-100 bg-amber-50/60 p-3 text-center min-w-28">
+            <div class="text-xs font-semibold text-amber-700 uppercase tracking-wide">កក់ / ជួសជុល</div>
+            <div class="text-xl sm:text-2xl font-bold text-amber-700 mt-0.5">{{ reservedCount + maintenanceCount }}
+            </div>
           </div>
         </div>
       </div>
@@ -542,7 +501,7 @@ function handleConfirmDeleteRoom() {
           <div class="relative flex-1">
             <Search class="absolute left-3 top-2.5 h-4 w-4 text-slate-400 pointer-events-none" />
             <Input v-model="roomSearch" type="text" placeholder="ស្វែងរកតាមលេខបន្ទប់ (A-101) ឬឈ្មោះអ្នកជួល..."
-              class="w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-4 text-xs text-slate-800 placeholder-slate-400 focus-visible:border-emerald-500 focus-visible:bg-white h-9" />
+              class="w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-4 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus-visible:border-emerald-500 focus-visible:bg-white h-9" />
           </div>
 
           <!-- Floor Filter & Status Filter -->
@@ -562,7 +521,7 @@ function handleConfirmDeleteRoom() {
                 { id: 'Occupied', label: 'ជួលរួច' },
                 { id: 'Maintenance', label: 'ជួសជុល' }
               ]" :key="st.id" type="button" variant="ghost" size="xs" :class="[
-                'h-7 px-2.5 rounded-lg text-xs transition shrink-0',
+                'h-8 px-3 rounded-lg text-xs sm:text-sm font-medium transition shrink-0',
                 selectedStatus === st.id
                   ? 'bg-white text-emerald-700 shadow-2xs font-semibold hover:bg-white hover:text-emerald-700'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-transparent'
@@ -587,168 +546,9 @@ function handleConfirmDeleteRoom() {
         </div>
       </div>
 
-      <!-- Rooms Grid Cards View -->
-      <div v-if="roomViewMode === 'grid'" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-        <div v-for="room in filteredRooms" :key="room.id"
-          class="group flex flex-col rounded-2xl border border-slate-200 bg-white p-4 hover:shadow-sm hover:border-emerald-500/30 transition-all duration-200">
-          <!-- Card Header: Room Number, Floor, Status -->
-          <div class="flex items-start justify-between">
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="text-base font-bold text-slate-900">{{ room.roomNumber }}</span>
-                <span class="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">
-                  ជាន់ទី {{ room.floor }}
-                </span>
-              </div>
-              <div class="text-[11px] text-slate-400 mt-0.5">
-                {{ room.type }} • {{ room.areaM2 }}m²
-              </div>
-            </div>
-
-            <!-- Status Badge using Reusable Badge -->
-            <Badge
-              :variant="room.status === 'Available' ? 'outlineSuccess' : room.status === 'Occupied' ? 'outlineInfo' : room.status === 'Reserved' ? 'outlineWarning' : 'outlineDestructive'"
-              class="gap-1 text-[10px] py-0 px-2 font-semibold">
-              <span :class="[
-                'h-1.5 w-1.5 rounded-full',
-                room.status === 'Available' ? 'bg-emerald-500' :
-                  room.status === 'Occupied' ? 'bg-sky-500' :
-                    room.status === 'Reserved' ? 'bg-amber-500' : 'bg-rose-500'
-              ]" />
-              {{ room.statusLabelKh }}
-            </Badge>
-          </div>
-
-          <!-- Price & Rental Status -->
-          <div class="my-3 py-2 px-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
-            <span class="text-xs text-slate-500">តម្លៃជួល/ខែ</span>
-            <span class="text-sm font-bold text-slate-900">${{ room.price }}</span>
-          </div>
-
-          <!-- Occupant / Tenant Details -->
-          <div class="flex-1 space-y-2 text-xs">
-            <div v-if="room.tenantName" class="rounded-xl border border-slate-100 p-2.5 bg-white space-y-1">
-              <div class="flex items-center gap-1.5 font-semibold text-slate-800">
-                <Users class="h-3.5 w-3.5 text-slate-400" />
-                <span class="truncate">{{ room.tenantName }}</span>
-              </div>
-              <div class="flex items-center justify-between text-[11px] text-slate-500">
-                <span>{{ room.tenantPhone }}</span>
-                <span class="text-[10px] text-slate-400">ផុតកំណត់: {{ room.contractEndDate }}</span>
-              </div>
-            </div>
-
-            <div v-else
-              class="rounded-xl border border-dashed border-slate-200 p-2.5 text-center text-[11px] text-slate-400">
-              គ្មានអ្នកជួលបច្ចុប្បន្ន (រួចរាល់សម្រាប់ជួល)
-            </div>
-
-            <!-- Mini Utility Readings -->
-            <div class="grid grid-cols-2 gap-1.5 text-[10px] text-slate-600 pt-1">
-              <div class="flex items-center gap-1 bg-amber-50/50 rounded-lg p-1.5 border border-amber-100/50">
-                <Zap class="h-3 w-3 text-amber-500 shrink-0" />
-                <span class="truncate">{{ room.electricityReading }} kWh</span>
-              </div>
-              <div class="flex items-center gap-1 bg-sky-50/50 rounded-lg p-1.5 border border-sky-100/50">
-                <Droplets class="h-3 w-3 text-sky-500 shrink-0" />
-                <span class="truncate">{{ room.waterReading }} m³</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Card Actions: Edit, Delete, View Detail -->
-          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
-            <div class="flex items-center gap-1">
-              <Button type="button" variant="ghost" size="icon-xs"
-                class="text-slate-400 hover:text-emerald-600 hover:bg-slate-100" title="Edit Room"
-                @click="openEditRoomModal(room)">
-                <Edit class="h-3.5 w-3.5" />
-              </Button>
-              <Button type="button" variant="ghost" size="icon-xs"
-                class="text-slate-400 hover:text-rose-600 hover:bg-slate-100" title="Delete Room"
-                @click="openDeleteRoomModal(room)">
-                <Trash2 class="h-3.5 w-3.5" />
-              </Button>
-            </div>
-
-            <NuxtLink :to="`/properties/${property.id}/${room.id}`"
-              class="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-600 hover:text-white transition shadow-2xs">
-              <span>មើលលម្អិត</span>
-              <ChevronRight class="h-3 w-3" />
-            </NuxtLink>
-          </div>
-        </div>
-      </div>
-
-      <!-- Rooms Table View using Reusable Table Component -->
-      <div v-else class="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-2xs">
-        <div class="overflow-x-auto">
-          <Table>
-            <TableHeader class="bg-slate-50/70">
-              <TableRow class="border-b border-slate-200">
-                <TableHead class="text-[11px] font-medium uppercase tracking-wider text-slate-500">លេខបន្ទប់</TableHead>
-                <TableHead class="text-[11px] font-medium uppercase tracking-wider text-slate-500">ជាន់</TableHead>
-                <TableHead class="text-[11px] font-medium uppercase tracking-wider text-slate-500">ប្រភេទ &amp; ទំហំ
-                </TableHead>
-                <TableHead class="text-[11px] font-medium uppercase tracking-wider text-slate-500">ស្ថានភាព</TableHead>
-                <TableHead class="text-[11px] font-medium uppercase tracking-wider text-slate-500">អ្នកជួលបច្ចុប្បន្ន
-                </TableHead>
-                <TableHead class="text-[11px] font-medium uppercase tracking-wider text-slate-500">តម្លៃជួល</TableHead>
-                <TableHead class="text-[11px] font-medium uppercase tracking-wider text-slate-500">កុងទ័រ (ភ្លើង/ទឹក)
-                </TableHead>
-                <TableHead class="text-right text-[11px] font-medium uppercase tracking-wider text-slate-500">សកម្មភាព
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              <TableRow v-for="room in filteredRooms" :key="room.id" class="hover:bg-slate-50/80 transition">
-                <TableCell class="font-bold text-slate-900">
-                  <NuxtLink :to="`/properties/${property.id}/${room.id}`" class="hover:text-emerald-600">
-                    {{ room.roomNumber }}
-                  </NuxtLink>
-                </TableCell>
-                <TableCell class="text-slate-600">ជាន់ទី {{ room.floor }}</TableCell>
-                <TableCell class="text-slate-600">{{ room.type }} ({{ room.areaM2 }}m²)</TableCell>
-                <TableCell>
-                  <Badge
-                    :variant="room.status === 'Available' ? 'outlineSuccess' : room.status === 'Occupied' ? 'outlineInfo' : room.status === 'Reserved' ? 'outlineWarning' : 'outlineDestructive'"
-                    class="font-semibold text-[10px] py-0 px-2">
-                    {{ room.statusLabelKh }}
-                  </Badge>
-                </TableCell>
-                <TableCell class="text-slate-800">
-                  {{ room.tenantName || '—' }}
-                </TableCell>
-                <TableCell class="font-bold text-slate-900">${{ room.price }}/ខែ</TableCell>
-                <TableCell class="text-slate-500 text-[11px]">
-                  ⚡ {{ room.electricityReading }} / 💧 {{ room.waterReading }}
-                </TableCell>
-                <TableCell class="text-right">
-                  <div class="flex items-center justify-end gap-1.5">
-                    <Button type="button" variant="ghost" size="icon-xs"
-                      class="text-slate-400 hover:text-emerald-600 hover:bg-slate-100" title="Edit Room"
-                      @click="openEditRoomModal(room)">
-                      <Edit class="h-3.5 w-3.5" />
-                    </Button>
-                    <Button type="button" variant="ghost" size="icon-xs"
-                      class="text-slate-400 hover:text-rose-600 hover:bg-slate-100" title="Delete Room"
-                      @click="openDeleteRoomModal(room)">
-                      <Trash2 class="h-3.5 w-3.5" />
-                    </Button>
-                    <NuxtLink :to="`/properties/${property.id}/${room.id}`"
-                      class="rounded-lg bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-600 hover:text-white transition">
-                      លម្អិត
-                    </NuxtLink>
-                  </div>
-                </TableCell>
-              </TableRow>
-              <TableEmpty v-if="filteredRooms.length === 0" :colspan="8">
-                គ្មានទិន្នន័យបន្ទប់ស្របតាមការស្វែងរកឡើយ
-              </TableEmpty>
-            </TableBody>
-          </Table>
-        </div>
-      </div>
+      <!-- Room List Component (Grid & Table View) -->
+      <RoomList :rooms="filteredRooms" :property-id="property.id" :view-mode="roomViewMode" @edit="openEditRoomModal"
+        @delete="openDeleteRoomModal" />
     </div>
 
     <!-- TAB 2: FLOORS & LAYOUT -->
@@ -757,21 +557,21 @@ function handleConfirmDeleteRoom() {
         <div v-for="floorNum in property.floorsCount" :key="floorNum"
           class="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
           <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-            <h3 class="font-bold text-slate-900 text-sm">ជាន់ទី {{ floorNum }} (Floor {{ floorNum }})</h3>
-            <span class="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">
+            <h3 class="font-bold text-slate-900 text-base">ជាន់ទី {{ floorNum }} (Floor {{ floorNum }})</h3>
+            <span class="rounded-md bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-600">
               {{rooms.filter(r => r.floor === floorNum).length}} បន្ទប់
             </span>
           </div>
 
           <div class="mt-4 space-y-2">
             <div v-for="room in rooms.filter(r => r.floor === floorNum)" :key="room.id"
-              class="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+              class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-sm">
               <div class="flex items-center gap-2">
                 <span class="font-bold text-slate-800">{{ room.roomNumber }}</span>
-                <span class="text-[10px] text-slate-400">({{ room.type }})</span>
+                <span class="text-xs text-slate-400">({{ room.type }})</span>
               </div>
               <span :class="[
-                'text-[10px] font-semibold px-1.5 py-0.5 rounded',
+                'text-xs font-semibold px-2 py-0.5 rounded',
                 room.status === 'Available' ? 'bg-emerald-100 text-emerald-800' :
                   room.status === 'Occupied' ? 'bg-sky-100 text-sky-800' :
                     room.status === 'Reserved' ? 'bg-amber-100 text-amber-800' :
@@ -793,11 +593,11 @@ function handleConfirmDeleteRoom() {
             <Zap class="h-5 w-5" />
           </div>
           <div>
-            <h3 class="text-sm font-bold text-slate-900">កុងទ័រភ្លើងមេ (Master Electricity Meter)</h3>
-            <p class="text-xs text-slate-500">តាមដានភ្លើងប្រើប្រាស់សរុបក្នុងអគារ</p>
+            <h3 class="text-base font-bold text-slate-900">កុងទ័រភ្លើងមេ (Master Electricity Meter)</h3>
+            <p class="text-sm text-slate-500">តាមដានភ្លើងប្រើប្រាស់សរុបក្នុងអគារ</p>
           </div>
         </div>
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1 text-xs">
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100 space-y-1.5 text-sm">
           <div class="flex justify-between">
             <span class="text-slate-500">លេខកុងទ័រមេ៖</span>
             <span class="font-bold text-slate-800">{{ property.masterElectricMeter }}</span>
@@ -815,11 +615,11 @@ function handleConfirmDeleteRoom() {
             <Droplets class="h-5 w-5" />
           </div>
           <div>
-            <h3 class="text-sm font-bold text-slate-900">កុងទ័រទឹកមេ (Master Water Meter)</h3>
-            <p class="text-xs text-slate-500">តាមដានទឹកប្រើប្រាស់សរុបក្នុងអគារ</p>
+            <h3 class="text-base font-bold text-slate-900">កុងទ័រទឹកមេ (Master Water Meter)</h3>
+            <p class="text-sm text-slate-500">តាមដានទឹកប្រើប្រាស់សរុបក្នុងអគារ</p>
           </div>
         </div>
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1 text-xs">
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100 space-y-1.5 text-sm">
           <div class="flex justify-between">
             <span class="text-slate-500">លេខកុងទ័រមេ៖</span>
             <span class="font-bold text-slate-800">{{ property.masterWaterMeter }}</span>
@@ -836,30 +636,30 @@ function handleConfirmDeleteRoom() {
     <div v-else-if="activeTab === 'details'"
       class="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs space-y-4">
       <div class="flex items-center justify-between pb-2 border-b border-slate-100">
-        <h3 class="text-sm font-bold text-slate-900">
+        <h3 class="text-base font-bold text-slate-900">
           ព័ត៌មានលម្អិតនៃអចលនទ្រព្យ
         </h3>
-        <Button type="button" variant="link" size="sm" class="text-xs font-semibold text-emerald-600 p-0 h-auto"
+        <Button type="button" variant="link" size="sm" class="text-sm font-semibold text-emerald-600 p-0 h-auto"
           @click="openEditPropertyModal">
           កែប្រែព័ត៌មាន
         </Button>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
         <div>
-          <span class="text-slate-400">ឈ្មោះផ្លូវការ៖</span>
-          <p class="font-semibold text-slate-800">{{ property.name }}</p>
+          <span class="text-xs text-slate-400">ឈ្មោះផ្លូវការ៖</span>
+          <p class="font-semibold text-slate-800 mt-0.5">{{ property.name }}</p>
         </div>
         <div>
-          <span class="text-slate-400">អាសយដ្ឋានពេញលេញ៖</span>
-          <p class="font-semibold text-slate-800">{{ property.address }}</p>
+          <span class="text-xs text-slate-400">អាសយដ្ឋានពេញលេញ៖</span>
+          <p class="font-semibold text-slate-800 mt-0.5">{{ property.address }}</p>
         </div>
         <div>
-          <span class="text-slate-400">ម្ចាស់កម្មសិទ្ធិ៖</span>
-          <p class="font-semibold text-slate-800">{{ property.ownerName }}</p>
+          <span class="text-xs text-slate-400">ម្ចាស់កម្មសិទ្ធិ៖</span>
+          <p class="font-semibold text-slate-800 mt-0.5">{{ property.ownerName }}</p>
         </div>
         <div>
-          <span class="text-slate-400">លេខទូរស័ព្ទទាក់ទង៖</span>
-          <p class="font-semibold text-slate-800">{{ property.ownerPhone }}</p>
+          <span class="text-xs text-slate-400">លេខទូរស័ព្ទទាក់ទង៖</span>
+          <p class="font-semibold text-slate-800 mt-0.5">{{ property.ownerPhone }}</p>
         </div>
       </div>
     </div>

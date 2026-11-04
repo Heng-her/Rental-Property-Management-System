@@ -4,6 +4,7 @@ import type { RouteLocationRaw } from "vue-router"
 import type { ButtonVariants } from "."
 import { buttonVariants } from "."
 import { cn } from '~/lib/utils'
+import { iconRegistry, type IconName } from '~/components/ui/icons'
 
 interface Props {
   variant?: ButtonVariants["variant"]
@@ -16,8 +17,8 @@ interface Props {
   disabled?: boolean
   loading?: boolean
   loadingText?: string
-  icon?: Component
-  iconRight?: Component
+  icon?: Component | IconName
+  iconRight?: Component | IconName
   ariaLabel?: string
 }
 
@@ -28,6 +29,10 @@ const props = withDefaults(defineProps<Props>(), {
   disabled: false,
   loading: false,
 })
+
+function isIconName(val: unknown): val is IconName {
+  return typeof val === 'string' && val in iconRegistry
+}
 
 const iconSizeClasses = computed(() => {
   switch (props.size) {
@@ -60,16 +65,16 @@ const iconSizeClasses = computed(() => {
     :class="cn(buttonVariants({ variant, size }), props.class)"
   >
     <!-- Left Icon / Loader -->
-    <svg
+    <AppIcon
       v-if="loading"
+      name="spinner"
       :class="['animate-spin shrink-0', iconSizeClasses]"
-      xmlns="http://www.w3.org/2000/svg"
-      fill="none"
-      viewBox="0 0 24 24"
-    >
-      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-    </svg>
+    />
+    <AppIcon
+      v-else-if="isIconName(icon)"
+      :name="icon"
+      :class="[iconSizeClasses, 'shrink-0']"
+    />
     <component
       :is="icon"
       v-else-if="icon"
@@ -82,9 +87,14 @@ const iconSizeClasses = computed(() => {
     <slot v-else />
 
     <!-- Right Icon -->
+    <AppIcon
+      v-if="isIconName(iconRight) && !loading"
+      :name="iconRight"
+      :class="[iconSizeClasses, 'shrink-0']"
+    />
     <component
       :is="iconRight"
-      v-if="iconRight && !loading"
+      v-else-if="iconRight && !loading"
       :class="[iconSizeClasses, 'shrink-0']"
     />
     <slot name="icon-right" />
@@ -99,16 +109,17 @@ const iconSizeClasses = computed(() => {
     :aria-label="ariaLabel"
     :class="cn(buttonVariants({ variant, size }), props.class)"
   >
-    <svg
+    <!-- Left Icon / Loader -->
+    <AppIcon
       v-if="loading"
+      name="spinner"
       :class="['animate-spin shrink-0', iconSizeClasses]"
-      xmlns="http://www.w3.org/2000/svg"
-      fill="none"
-      viewBox="0 0 24 24"
-    >
-      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-    </svg>
+    />
+    <AppIcon
+      v-else-if="isIconName(icon)"
+      :name="icon"
+      :class="[iconSizeClasses, 'shrink-0']"
+    />
     <component
       :is="icon"
       v-else-if="icon"
@@ -116,12 +127,19 @@ const iconSizeClasses = computed(() => {
     />
     <slot name="icon" />
 
+    <!-- Label -->
     <span v-if="loading && loadingText">{{ loadingText }}</span>
     <slot v-else />
 
+    <!-- Right Icon -->
+    <AppIcon
+      v-if="isIconName(iconRight) && !loading"
+      :name="iconRight"
+      :class="[iconSizeClasses, 'shrink-0']"
+    />
     <component
       :is="iconRight"
-      v-if="iconRight && !loading"
+      v-else-if="iconRight && !loading"
       :class="[iconSizeClasses, 'shrink-0']"
     />
     <slot name="icon-right" />
@@ -136,16 +154,16 @@ const iconSizeClasses = computed(() => {
     :class="cn(buttonVariants({ variant, size }), props.class)"
   >
     <!-- Left Icon / Loader -->
-    <svg
+    <AppIcon
       v-if="loading"
+      name="spinner"
       :class="['animate-spin shrink-0', iconSizeClasses]"
-      xmlns="http://www.w3.org/2000/svg"
-      fill="none"
-      viewBox="0 0 24 24"
-    >
-      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-    </svg>
+    />
+    <AppIcon
+      v-else-if="isIconName(icon)"
+      :name="icon"
+      :class="[iconSizeClasses, 'shrink-0']"
+    />
     <component
       :is="icon"
       v-else-if="icon"
@@ -158,9 +176,14 @@ const iconSizeClasses = computed(() => {
     <slot v-else />
 
     <!-- Right Icon -->
+    <AppIcon
+      v-if="isIconName(iconRight) && !loading"
+      :name="iconRight"
+      :class="[iconSizeClasses, 'shrink-0']"
+    />
     <component
       :is="iconRight"
-      v-if="iconRight && !loading"
+      v-else-if="iconRight && !loading"
       :class="[iconSizeClasses, 'shrink-0']"
     />
     <slot name="icon-right" />
