@@ -149,17 +149,25 @@ const availableRoomOptions = computed<ComboboxOption[]>(() => {
     else if (r.status === 'Reserved') badgeVariant = 'outlineWarning'
     else if (r.status === 'Maintenance') badgeVariant = 'outlineDestructive'
 
+    // Disabled rule: ពេលបន្ទប់ណាដែលជួលរួចហើយ (Occupied) ត្រូវ disabled
+    // លើកលែងតែករណីកំពុងកែប្រែ (Edit) អ្នកជួលដែលកំពុងស្នាក់នៅក្នុងបន្ទប់នោះស្រាប់
+    const isOccupied = r.status === 'Occupied'
+    const isCurrentTenantRoom = isEdit.value && form.value.roomNumber === r.roomNumber
+    const isDisabled = isOccupied && !isCurrentTenantRoom
+
     return {
       label: `បន្ទប់ ${r.roomNumber}`,
       value: r.roomNumber,
       subtext: `ជាន់ទី ${r.floor} • ${r.type} • $${r.price}/ខែ`,
-      badge: r.statusLabelKh,
-      badgeVariant,
+      badge: isOccupied ? 'ជួលរួច (Occupied)' : r.statusLabelKh,
+      badgeVariant: isOccupied ? 'outline' : badgeVariant,
+      disabled: isDisabled,
       meta: {
         price: r.price,
         floor: r.floor,
         type: r.type,
-        property: r.property
+        property: r.property,
+        isOccupied
       }
     }
   })

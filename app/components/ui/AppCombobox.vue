@@ -269,7 +269,7 @@ const sizeClasses = computed(() => {
             String(opt.value) === String(modelValue)
               ? 'bg-emerald-50/80 text-emerald-900 font-semibold'
               : 'hover:bg-slate-100 text-slate-700',
-            opt.disabled && 'opacity-50 cursor-not-allowed hover:bg-transparent'
+            opt.disabled && 'opacity-45 cursor-not-allowed bg-slate-50/80 hover:bg-slate-50/80 text-slate-400 select-none'
           )"
           @click="handleSelect(opt)"
         >
