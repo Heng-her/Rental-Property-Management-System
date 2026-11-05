@@ -18,6 +18,7 @@
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
+    "@internationalized/date": "^3.12.4",
     "@lucide/vue": "^1.66.0",
     "@tanstack/vue-query": "^5.105.0",
     "@vee-validate/zod": "^4.15.1",
@@ -26,7 +27,6 @@
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",
     "drizzle-orm": "^0.45.4",
-
     "nuxt": "^4.6.3",
     "reka-ui": "^2.11.0",
     "tailwind-merge": "^3.7.0",

@@ -368,6 +368,34 @@ const availableCount = computed(() => rooms.value.filter(r => r.status === 'Avai
 const reservedCount = computed(() => rooms.value.filter(r => r.status === 'Reserved').length)
 const maintenanceCount = computed(() => rooms.value.filter(r => r.status === 'Maintenance').length)
 
+// Occupancy Rate Calculation (%)
+const occupancyRate = computed(() => {
+  if (!rooms.value.length) return 0
+  return Math.round((occupiedCount.value / rooms.value.length) * 100)
+})
+
+// Room Status SVG Donut Chart Metrics (Circumference ~ 163.36 for r = 26)
+const roomChartMetrics = computed(() => {
+  const total = rooms.value.length || 1
+  const C = 163.3628 // 2 * Math.PI * 26
+
+  const occupiedLen = (occupiedCount.value / total) * C
+  const availableLen = (availableCount.value / total) * C
+  const reservedLen = (reservedCount.value / total) * C
+  const maintenanceLen = (maintenanceCount.value / total) * C
+
+  return {
+    occupiedStroke: `${occupiedLen} ${C}`,
+    occupiedOffset: 0,
+    availableStroke: `${availableLen} ${C}`,
+    availableOffset: -occupiedLen,
+    reservedStroke: `${reservedLen} ${C}`,
+    reservedOffset: -(occupiedLen + availableLen),
+    maintenanceStroke: `${maintenanceLen} ${C}`,
+    maintenanceOffset: -(occupiedLen + availableLen + reservedLen)
+  }
+})
+
 // Navigation Tabs Configuration
 const propertyTabs = computed<TabItem[]>(() => [
   {
@@ -541,7 +569,7 @@ function handleConfirmDeleteRoom() {
     </div>
 
     <!-- Hero / Property Overview Card -->
-    <div class="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-2xs">
+    <div class="rounded-2xl border border-slate-200/90 bg-white px-4 sm:px-5 shadow-2xs">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 sm:gap-4 lg:gap-6">
         <!-- Property Info Left -->
         <div class="space-y-2">
@@ -562,47 +590,76 @@ function handleConfirmDeleteRoom() {
           </div>
         </div>
 
-        <!-- KPI Mini Stats (List on Mobile, Compact Grid on Desktop) -->
-        <div
-          class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-xs text-slate-600 sm:grid sm:grid-cols-4 sm:gap-2 shrink-0 lg:pt-0 border-t border-slate-100 lg:border-t-0">
-          <!-- Total Rooms -->
-          <div
-            class="flex items-center gap-1.5 sm:flex-col sm:text-center sm:rounded-xl sm:border sm:border-slate-200/70 sm:bg-slate-50 sm:px-2.5 sm:py-1.5 sm:min-w-[76px] sm:min-w-[88px]">
-            <span class="h-2 w-2 rounded-full bg-slate-400 shrink-0 sm:hidden" />
-            <span
-              class="text-slate-500 font-medium sm:text-[10px] sm:font-bold sm:uppercase sm:tracking-wider">បន្ទប់សរុប៖</span>
-            <span class="font-bold text-slate-900 sm:text-lg sm:font-extrabold sm:leading-none sm:mt-1">{{ rooms.length
-            }}</span>
+        <!-- KPI Mini Stats / Rooms Donut Chart -->
+        <div class="flex items-center gap-3.5 sm:gap-7 shrink-0">
+          <!-- Donut Ring Chart -->
+          <div class="relative flex items-center justify-center shrink-0">
+            <svg class="h-14 w-14 sm:h-28 sm:w-28 -rotate-90 transform" viewBox="0 0 64 64">
+              <!-- Background circle -->
+              <circle cx="32" cy="32" r="26" class="stroke-slate-100 fill-none" stroke-width="5" />
+              <!-- Occupied (Emerald) -->
+              <circle v-if="occupiedCount > 0" cx="32" cy="32" r="26"
+                class="stroke-emerald-500 fill-none transition-all duration-500 ease-out" stroke-width="5"
+                :stroke-dasharray="roomChartMetrics.occupiedStroke"
+                :stroke-dashoffset="roomChartMetrics.occupiedOffset" />
+              <!-- Available (Blue) -->
+              <circle v-if="availableCount > 0" cx="32" cy="32" r="26"
+                class="stroke-blue-500 fill-none transition-all duration-500 ease-out" stroke-width="5"
+                :stroke-dasharray="roomChartMetrics.availableStroke"
+                :stroke-dashoffset="roomChartMetrics.availableOffset" />
+              <!-- Reserved (Purple) -->
+              <circle v-if="reservedCount > 0" cx="32" cy="32" r="26"
+                class="stroke-purple-500 fill-none transition-all duration-500 ease-out" stroke-width="5"
+                :stroke-dasharray="roomChartMetrics.reservedStroke"
+                :stroke-dashoffset="roomChartMetrics.reservedOffset" />
+              <!-- Maintenance (Amber) -->
+              <circle v-if="maintenanceCount > 0" cx="32" cy="32" r="26"
+                class="stroke-amber-500 fill-none transition-all duration-500 ease-out" stroke-width="5"
+                :stroke-dasharray="roomChartMetrics.maintenanceStroke"
+                :stroke-dashoffset="roomChartMetrics.maintenanceOffset" />
+            </svg>
+
+            <!-- Center Occupancy Percentage -->
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+              <span class="text-xs sm:text-2xl font-black text-slate-900 leading-none">{{ occupancyRate }}%</span>
+              <span
+                class="text-[8px] sm:text-xs font-bold text-slate-400 uppercase mt-0.5 sm:mt-1 tracking-tight">ជួលបាន</span>
+            </div>
           </div>
 
-          <!-- Occupied -->
-          <div
-            class="flex items-center gap-1.5 sm:flex-col sm:text-center sm:rounded-xl sm:border sm:border-emerald-200/80 sm:bg-emerald-50/70 sm:px-2.5 sm:py-1.5 sm:min-w-[76px] sm:min-w-[88px]">
-            <span class="h-2 w-2 rounded-full bg-emerald-500 shrink-0 sm:hidden" />
-            <span
-              class="text-emerald-700 font-medium sm:text-[10px] sm:font-bold sm:uppercase sm:tracking-wider">ជួលរួច៖</span>
-            <span class="font-bold text-emerald-700 sm:text-lg sm:font-extrabold sm:leading-none sm:mt-1">{{
-              occupiedCount }}</span>
-          </div>
+          <!-- Legend & Counts Grid -->
+          <div class="grid grid-cols-2 gap-x-4 sm:gap-x-8 gap-y-1.5 sm:gap-y-3">
+            <!-- Total Rooms -->
+            <div class="flex items-center gap-1.5 sm:gap-2.5">
+              <span class="h-2 w-2 sm:h-3.5 sm:w-3.5 rounded-full bg-slate-400 shrink-0" />
+              <span class="text-slate-600 font-medium sm:font-semibold text-xs sm:text-lg">សរុប៖</span>
+              <span class="font-bold sm:font-black text-slate-900 text-sm sm:text-2xl leading-none">{{ rooms.length
+                }}</span>
+            </div>
 
-          <!-- Available -->
-          <div
-            class="flex items-center gap-1.5 sm:flex-col sm:text-center sm:rounded-xl sm:border sm:border-blue-200/80 sm:bg-blue-50/70 sm:px-2.5 sm:py-1.5 sm:min-w-[76px] sm:min-w-[88px]">
-            <span class="h-2 w-2 rounded-full bg-blue-500 shrink-0 sm:hidden" />
-            <span
-              class="text-blue-700 font-medium sm:text-[10px] sm:font-bold sm:uppercase sm:tracking-wider">ទំនេរ៖</span>
-            <span class="font-bold text-blue-700 sm:text-lg sm:font-extrabold sm:leading-none sm:mt-1">{{ availableCount
-            }}</span>
-          </div>
+            <!-- Occupied -->
+            <div class="flex items-center gap-1.5 sm:gap-2.5">
+              <span class="h-2 w-2 sm:h-3.5 sm:w-3.5 rounded-full bg-emerald-500 shrink-0" />
+              <span class="text-slate-600 font-medium sm:font-semibold text-xs sm:text-lg">ជួលរួច៖</span>
+              <span class="font-bold sm:font-black text-emerald-700 text-sm sm:text-2xl leading-none">{{ occupiedCount
+                }}</span>
+            </div>
 
-          <!-- Reserved -->
-          <div
-            class="flex items-center gap-1.5 sm:flex-col sm:text-center sm:rounded-xl sm:border sm:border-purple-200/80 sm:bg-purple-50/70 sm:px-2.5 sm:py-1.5 sm:min-w-[76px] sm:min-w-[88px]">
-            <span class="h-2 w-2 rounded-full bg-purple-500 shrink-0 sm:hidden" />
-            <span
-              class="text-purple-700 font-medium sm:text-[10px] sm:font-bold sm:uppercase sm:tracking-wider">កក់ទុក៖</span>
-            <span class="font-bold text-purple-700 sm:text-lg sm:font-extrabold sm:leading-none sm:mt-1">{{
-              reservedCount }}</span>
+            <!-- Available -->
+            <div class="flex items-center gap-1.5 sm:gap-2.5">
+              <span class="h-2 w-2 sm:h-3.5 sm:w-3.5 rounded-full bg-blue-500 shrink-0" />
+              <span class="text-slate-600 font-medium sm:font-semibold text-xs sm:text-lg">ទំនេរ៖</span>
+              <span class="font-bold sm:font-black text-blue-700 text-sm sm:text-2xl leading-none">{{ availableCount
+                }}</span>
+            </div>
+
+            <!-- Reserved -->
+            <div class="flex items-center gap-1.5 sm:gap-2.5">
+              <span class="h-2 w-2 sm:h-3.5 sm:w-3.5 rounded-full bg-purple-500 shrink-0" />
+              <span class="text-slate-600 font-medium sm:font-semibold text-xs sm:text-lg">កក់ទុក៖</span>
+              <span class="font-bold sm:font-black text-purple-700 text-sm sm:text-2xl leading-none">{{ reservedCount
+                }}</span>
+            </div>
           </div>
         </div>
       </div>

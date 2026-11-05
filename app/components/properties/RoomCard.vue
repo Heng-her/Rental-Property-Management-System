@@ -21,6 +21,7 @@ import Button from '~/components/ui/button/Button.vue'
 import Badge from '~/components/ui/badge/Badge.vue'
 import AppAvatar from '~/components/ui/AppAvatar.vue'
 import AppIcon from '~/components/ui/AppIcon.vue'
+import TelegramButton from '~/components/ui/TelegramButton.vue'
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -92,30 +93,13 @@ const statusConfig = computed(() => {
   }
 })
 
-function getTelegramUrl(phoneOrUsername?: string) {
-  if (!phoneOrUsername) return '#'
-  const clean = phoneOrUsername.trim().replace(/\s+/g, '')
-  if (clean.startsWith('@')) {
-    return `https://t.me/${clean.substring(1)}`
-  }
-  if (clean.startsWith('http://') || clean.startsWith('https://')) {
-    return clean
-  }
-  let phone = clean.replace(/[^0-9+]/g, '')
-  if (phone.startsWith('0')) {
-    phone = '+855' + phone.substring(1)
-  } else if (!phone.startsWith('+') && phone.length >= 8) {
-    phone = '+' + phone
-  }
-  return `https://t.me/${phone}`
-}
+const { copy } = useCopy()
 
 function handleCopy() {
   const details = `បន្ទប់ ${props.room.roomNumber} (ជាន់ទី ${props.room.floor}) - តម្លៃ: $${props.room.price}/ខែ, ប្រភេទ: ${props.room.type}, ស្ថានភាព: ${statusConfig.value.label}`
-  if (navigator?.clipboard?.writeText) {
-    navigator.clipboard.writeText(details)
-    emit('copied', `បានចម្លងព័ត៌មានបន្ទប់ ${props.room.roomNumber} រួចរាល់!`)
-  }
+  copy(details, {
+    onSuccess: () => emit('copied', `បានចម្លងព័ត៌មានបន្ទប់ ${props.room.roomNumber} រួចរាល់!`)
+  })
 }
 </script>
 
@@ -213,14 +197,7 @@ function handleCopy() {
                 {{ room.tenantName }}
               </span>
               <!-- Telegram Action -->
-              <a v-if="room.tenantPhone || room.tenantTelegram"
-                :href="getTelegramUrl(room.tenantTelegram || room.tenantPhone)" target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-sky-50 text-sky-600 hover:bg-sky-600 hover:text-white border border-sky-100 transition text-[10px] font-semibold shrink-0 shadow-2xs"
-                title="ទាក់ទងតាម Telegram" @click.stop>
-                <AppIcon name="telegram" class="h-2.5 w-2.5" />
-                <span>Telegram</span>
-              </a>
+              <TelegramButton :telegram="room.tenantTelegram" :phone="room.tenantPhone" size="xs" />
             </div>
 
             <div class="mt-0.5 flex flex-wrap justify-between gap-x-2.5 gap-y-0.5 text-[11px] text-slate-500 w-full">
