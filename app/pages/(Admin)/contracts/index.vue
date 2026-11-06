@@ -193,7 +193,7 @@ const contracts = ref<ContractItem[]>([
 const searchQuery = ref('')
 const selectedProperty = ref('All')
 const selectedStatus = ref('All')
-const viewMode = ref<'table' | 'grid'>('table')
+const viewMode = ref<'table' | 'grid'>('grid')
 
 // Modal States
 const isContractModalOpen = ref(false)
@@ -379,10 +379,8 @@ function handleTerminateContract(payload: { contractId: string; terminationDate:
 <template>
   <div class="space-y-6">
     <!-- Success Toast Alert -->
-    <div
-      v-if="alertMessage"
-      class="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 rounded-xl bg-slate-900 text-white px-4 py-3 text-xs font-semibold shadow-xl border border-slate-800 animate-in fade-in slide-in-from-bottom-3"
-    >
+    <div v-if="alertMessage"
+      class="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 rounded-xl bg-slate-900 text-white px-4 py-3 text-xs font-semibold shadow-xl border border-slate-800 animate-in fade-in slide-in-from-bottom-3">
       <Check class="h-4 w-4 text-emerald-400 shrink-0" />
       <span>{{ alertMessage }}</span>
     </div>
@@ -400,12 +398,7 @@ function handleTerminateContract(payload: { contractId: string; terminationDate:
       </div>
 
       <div class="flex items-center gap-2">
-        <Button
-          variant="primary"
-          size="sm"
-          class="gap-1.5 shadow-sm"
-          @click="openCreateModal"
-        >
+        <Button variant="primary" size="sm" class="gap-1.5 shadow-sm" @click="openCreateModal">
           <FilePlus class="h-4 w-4" />
           <span>+ បង្កើតកិច្ចសន្យាថ្មី (New Contract)</span>
         </Button>
@@ -477,67 +470,46 @@ function handleTerminateContract(payload: { contractId: string; terminationDate:
         <!-- Search Input -->
         <div class="relative flex-1">
           <Search class="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-          <input
-            v-model="searchQuery"
-            type="text"
+          <input v-model="searchQuery" type="text"
             placeholder="ស្វែងរកតាមលេខកិច្ចសន្យា, ឈ្មោះអ្នកជួល, លេខបន្ទប់, ឬទូរស័ព្ទ..."
-            class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-500 focus:bg-white transition"
-          />
+            class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-500 focus:bg-white transition" />
         </div>
 
         <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap">
           <!-- Property Filter -->
           <div class="w-full sm:w-52">
-            <AppSelect
-              v-model="selectedProperty"
-              prefix="អចលនទ្រព្យ៖"
-              :options="[
-                { label: 'ទាំងអស់ (All Properties)', value: 'All' },
-                { label: 'Whispering Pines Estate', value: 'Whispering Pines Estate' },
-                { label: 'Horizon Vista Estates', value: 'Horizon Vista Estates' },
-                { label: 'Rose Garden Apartments', value: 'Rose Garden Apartments' }
-              ]"
-            />
+            <AppSelect v-model="selectedProperty" prefix="អចលនទ្រព្យ៖" :options="[
+              { label: 'ទាំងអស់ (All Properties)', value: 'All' },
+              { label: 'Whispering Pines Estate', value: 'Whispering Pines Estate' },
+              { label: 'Horizon Vista Estates', value: 'Horizon Vista Estates' },
+              { label: 'Rose Garden Apartments', value: 'Rose Garden Apartments' }
+            ]" />
           </div>
 
           <!-- Status Filter -->
           <div class="w-full sm:w-44">
-            <AppSelect
-              v-model="selectedStatus"
-              prefix="ស្ថានភាព៖"
-              :options="[
-                { label: 'ទាំងអស់ (All)', value: 'All' },
-                { label: 'កំពុងសកម្ម (Active)', value: 'Active' },
-                { label: 'ជិតផុតកំណត់ (Expiring)', value: 'Expiring' },
-                { label: 'ផុតកំណត់ (Expired)', value: 'Expired' },
-                { label: 'បានបញ្ចប់ (Terminated)', value: 'Terminated' },
-                { label: 'រង់ចាំចូលនៅ (Pending)', value: 'Pending' }
-              ]"
-            />
+            <AppSelect v-model="selectedStatus" prefix="ស្ថានភាព៖" :options="[
+              { label: 'ទាំងអស់ (All)', value: 'All' },
+              { label: 'កំពុងសកម្ម (Active)', value: 'Active' },
+              { label: 'ជិតផុតកំណត់ (Expiring)', value: 'Expiring' },
+              { label: 'ផុតកំណត់ (Expired)', value: 'Expired' },
+              { label: 'បានបញ្ចប់ (Terminated)', value: 'Terminated' },
+              { label: 'រង់ចាំចូលនៅ (Pending)', value: 'Pending' }
+            ]" />
           </div>
 
           <!-- View Mode Toggle -->
           <div class="flex items-center border border-slate-200 rounded-xl p-0.5 bg-slate-50 shrink-0">
-            <button
-              type="button"
-              :class="[
-                'p-1.5 rounded-lg transition',
-                viewMode === 'table' ? 'bg-white shadow-2xs text-emerald-600' : 'text-slate-400 hover:text-slate-700'
-              ]"
-              title="Table View"
-              @click="viewMode = 'table'"
-            >
+            <button type="button" :class="[
+              'p-1.5 rounded-lg transition',
+              viewMode === 'table' ? 'bg-white shadow-2xs text-emerald-600' : 'text-slate-400 hover:text-slate-700'
+            ]" title="Table View" @click="viewMode = 'table'">
               <List class="h-4 w-4" />
             </button>
-            <button
-              type="button"
-              :class="[
-                'p-1.5 rounded-lg transition',
-                viewMode === 'grid' ? 'bg-white shadow-2xs text-emerald-600' : 'text-slate-400 hover:text-slate-700'
-              ]"
-              title="Grid View"
-              @click="viewMode = 'grid'"
-            >
+            <button type="button" :class="[
+              'p-1.5 rounded-lg transition',
+              viewMode === 'grid' ? 'bg-white shadow-2xs text-emerald-600' : 'text-slate-400 hover:text-slate-700'
+            ]" title="Grid View" @click="viewMode = 'grid'">
               <LayoutGrid class="h-4 w-4" />
             </button>
           </div>
@@ -546,10 +518,7 @@ function handleTerminateContract(payload: { contractId: string; terminationDate:
     </div>
 
     <!-- MAIN VIEW 1: TABLE VIEW (Standard Shadcn Table) -->
-    <div
-      v-if="viewMode === 'table'"
-      class="rounded-2xl border border-slate-200/90 bg-white overflow-hidden shadow-2xs"
-    >
+    <div v-if="viewMode === 'table'" class="rounded-2xl border border-slate-200/90 bg-white overflow-hidden shadow-2xs">
       <div class="overflow-x-auto">
         <Table>
           <TableHeader class="bg-slate-50/70 border-b border-slate-100">
@@ -579,11 +548,8 @@ function handleTerminateContract(payload: { contractId: string; terminationDate:
           </TableHeader>
 
           <TableBody>
-            <TableRow
-              v-for="contract in filteredContracts"
-              :key="contract.id"
-              class="hover:bg-slate-50/80 transition-colors border-b border-slate-100 last:border-b-0"
-            >
+            <TableRow v-for="contract in filteredContracts" :key="contract.id"
+              class="hover:bg-slate-50/80 transition-colors border-b border-slate-100 last:border-b-0">
               <!-- Contract Number & Due Day -->
               <TableCell class="py-3 text-xs">
                 <div class="font-bold text-slate-900 flex items-center gap-1.5">
@@ -601,10 +567,7 @@ function handleTerminateContract(payload: { contractId: string; terminationDate:
                   {{ contract.tenantName }}
                 </div>
                 <div class="flex items-center gap-2 mt-1">
-                  <a
-                    :href="`tel:${contract.tenantPhone}`"
-                    class="text-slate-500 hover:text-emerald-600 text-[11px]"
-                  >
+                  <a :href="`tel:${contract.tenantPhone}`" class="text-slate-500 hover:text-emerald-600 text-[11px]">
                     {{ contract.tenantPhone }}
                   </a>
                   <TelegramButton :phone="contract.tenantPhone" size="xs" />
@@ -642,11 +605,8 @@ function handleTerminateContract(payload: { contractId: string; terminationDate:
                 </div>
                 <div class="text-[11px] text-slate-500 mt-0.5 flex items-center gap-1">
                   <span>កក់៖ ${{ contract.depositAmount }}</span>
-                  <Badge
-                    :variant="getDepositBadge(contract.depositStatus).variant"
-                    size="xs"
-                    class="text-[9px] px-1 py-0.2"
-                  >
+                  <Badge :variant="getDepositBadge(contract.depositStatus).variant" size="xs"
+                    class="text-[9px] px-1 py-0.2">
                     {{ getDepositBadge(contract.depositStatus).label }}
                   </Badge>
                 </div>
@@ -654,11 +614,8 @@ function handleTerminateContract(payload: { contractId: string; terminationDate:
 
               <!-- Status -->
               <TableCell class="py-3 text-xs">
-                <Badge
-                  :variant="getStatusBadge(contract.status).variant"
-                  size="xs"
-                  class="gap-1.5 py-0.5 px-2 font-medium"
-                >
+                <Badge :variant="getStatusBadge(contract.status).variant" size="xs"
+                  class="gap-1.5 py-0.5 px-2 font-medium">
                   <span :class="['h-1.5 w-1.5 rounded-full shrink-0', getStatusBadge(contract.status).dotClass]" />
                   <span>{{ getStatusBadge(contract.status).label }}</span>
                 </Badge>
@@ -668,13 +625,10 @@ function handleTerminateContract(payload: { contractId: string; terminationDate:
               <TableCell class="py-3 text-xs text-right">
                 <div class="flex items-center justify-end gap-1">
                   <!-- Quick Renew Button for Expiring or Active contracts -->
-                  <Button
-                    v-if="contract.status === 'Active' || contract.status === 'Expiring'"
-                    variant="outline"
+                  <Button v-if="contract.status === 'Active' || contract.status === 'Expiring'" variant="outline"
                     size="xs"
                     class="h-7 text-xs text-emerald-700 border-emerald-200 hover:bg-emerald-50 gap-1 hidden sm:inline-flex"
-                    @click="openRenewModal(contract)"
-                  >
+                    @click="openRenewModal(contract)">
                     <RefreshCw class="h-3 w-3" />
                     <span>បន្តកិច្ចសន្យា</span>
                   </Button>
@@ -695,11 +649,9 @@ function handleTerminateContract(payload: { contractId: string; terminationDate:
                         <span>កែប្រែព័ត៌មាន (Edit)</span>
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
-                      <DropdownMenuItem
-                        v-if="contract.status !== 'Terminated' && contract.status !== 'Expired'"
+                      <DropdownMenuItem v-if="contract.status !== 'Terminated' && contract.status !== 'Expired'"
                         class="cursor-pointer gap-2 text-rose-600 focus:text-rose-600"
-                        @click="openTerminateModal(contract)"
-                      >
+                        @click="openTerminateModal(contract)">
                         <XCircle class="h-4 w-4 text-rose-600" />
                         <span>បញ្ចប់កិច្ចសន្យា (Terminate)</span>
                       </DropdownMenuItem>
@@ -723,15 +675,9 @@ function handleTerminateContract(payload: { contractId: string; terminationDate:
     </div>
 
     <!-- MAIN VIEW 2: GRID / CARD VIEW -->
-    <div
-      v-else
-      class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"
-    >
-      <div
-        v-for="contract in filteredContracts"
-        :key="contract.id"
-        class="rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5 shadow-2xs hover:shadow-md transition-all space-y-4"
-      >
+    <div v-else class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+      <div v-for="contract in filteredContracts" :key="contract.id"
+        class="rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5 shadow-2xs hover:shadow-md transition-all space-y-4">
         <!-- Card Top Header -->
         <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
@@ -742,11 +688,7 @@ function handleTerminateContract(payload: { contractId: string; terminationDate:
             <p class="text-xs text-slate-400 mt-0.5 truncate">{{ contract.propertyName }}</p>
           </div>
 
-          <Badge
-            :variant="getStatusBadge(contract.status).variant"
-            size="xs"
-            class="gap-1.5 py-0.5 px-2"
-          >
+          <Badge :variant="getStatusBadge(contract.status).variant" size="xs" class="gap-1.5 py-0.5 px-2">
             <span :class="['h-1.5 w-1.5 rounded-full shrink-0', getStatusBadge(contract.status).dotClass]" />
             <span>{{ getStatusBadge(contract.status).label }}</span>
           </Badge>
@@ -761,7 +703,8 @@ function handleTerminateContract(payload: { contractId: string; terminationDate:
               <span class="font-semibold">បន្ទប់ {{ contract.roomNumber }}</span>
               <span class="text-slate-400 text-[11px]">({{ contract.roomType }})</span>
             </div>
-            <span class="text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200/60 text-xs">
+            <span
+              class="text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200/60 text-xs">
               ${{ contract.rentPrice }}/ខែ
             </span>
           </div>
@@ -792,35 +735,21 @@ function handleTerminateContract(payload: { contractId: string; terminationDate:
 
         <!-- Card Bottom Actions -->
         <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-          <Button
-            variant="outline"
-            size="xs"
-            class="text-xs text-slate-700 gap-1"
-            @click="openEditModal(contract)"
-          >
+          <Button variant="outline" size="xs" class="text-xs text-slate-700 gap-1" @click="openEditModal(contract)">
             <Edit class="h-3 w-3" />
             <span>កែប្រែ</span>
           </Button>
 
           <div class="flex items-center gap-1.5">
-            <Button
-              v-if="contract.status === 'Active' || contract.status === 'Expiring'"
-              variant="outline"
-              size="xs"
+            <Button v-if="contract.status === 'Active' || contract.status === 'Expiring'" variant="outline" size="xs"
               class="text-xs text-emerald-700 border-emerald-200 hover:bg-emerald-50 gap-1"
-              @click="openRenewModal(contract)"
-            >
+              @click="openRenewModal(contract)">
               <RefreshCw class="h-3 w-3" />
               <span>បន្តកិច្ចសន្យា</span>
             </Button>
 
-            <Button
-              v-if="contract.status !== 'Terminated' && contract.status !== 'Expired'"
-              variant="destructive"
-              size="xs"
-              class="text-xs gap-1"
-              @click="openTerminateModal(contract)"
-            >
+            <Button v-if="contract.status !== 'Terminated' && contract.status !== 'Expired'" variant="destructive"
+              size="xs" class="text-xs gap-1" @click="openTerminateModal(contract)">
               <XCircle class="h-3 w-3" />
               <span>បញ្ចប់</span>
             </Button>
@@ -830,22 +759,11 @@ function handleTerminateContract(payload: { contractId: string; terminationDate:
     </div>
 
     <!-- Modals -->
-    <ContractDialog
-      v-model:open="isContractModalOpen"
-      :contract="selectedContractForEdit"
-      @save="handleSaveContract"
-    />
+    <ContractDialog v-model:open="isContractModalOpen" :contract="selectedContractForEdit" @save="handleSaveContract" />
 
-    <ContractRenewDialog
-      v-model:open="isRenewModalOpen"
-      :contract="renewTargetContract"
-      @renew="handleRenewContract"
-    />
+    <ContractRenewDialog v-model:open="isRenewModalOpen" :contract="renewTargetContract" @renew="handleRenewContract" />
 
-    <ContractTerminateDialog
-      v-model:open="isTerminateModalOpen"
-      :contract="terminateTargetContract"
-      @terminate="handleTerminateContract"
-    />
+    <ContractTerminateDialog v-model:open="isTerminateModalOpen" :contract="terminateTargetContract"
+      @terminate="handleTerminateContract" />
   </div>
 </template>

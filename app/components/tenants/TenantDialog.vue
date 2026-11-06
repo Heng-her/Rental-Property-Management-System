@@ -12,7 +12,7 @@ import Button from '~/components/ui/button/Button.vue'
 import AppSelect from '~/components/ui/AppSelect.vue'
 import Input from '~/components/ui/input/Input.vue'
 import AppDatePicker from '~/components/ui/AppDatePicker.vue'
-import AppCombobox, { type ComboboxOption } from '~/components/ui/AppCombobox.vue'
+import RoomSelect from '~/components/properties/RoomSelect.vue'
 import {
   User,
   Phone,
@@ -98,80 +98,6 @@ function syncFormData() {
     form.value = { ...defaultForm }
   }
 }
-
-interface PropertyRoomItem {
-  property: string
-  roomNumber: string
-  floor: number
-  type: string
-  price: number
-  status: 'Available' | 'Occupied' | 'Reserved' | 'Maintenance'
-  statusLabelKh: string
-}
-
-const PROPERTY_ROOMS: PropertyRoomItem[] = [
-  // Whispering Pines Estate
-  { property: 'Whispering Pines Estate', roomNumber: 'A-101', floor: 1, type: 'Studio', price: 280, status: 'Occupied', statusLabelKh: 'ជួលរួច' },
-  { property: 'Whispering Pines Estate', roomNumber: 'A-102', floor: 1, type: '1-Bedroom', price: 310, status: 'Occupied', statusLabelKh: 'ជួលរួច' },
-  { property: 'Whispering Pines Estate', roomNumber: 'A-103', floor: 1, type: 'Studio', price: 280, status: 'Available', statusLabelKh: 'ទំនេរ' },
-  { property: 'Whispering Pines Estate', roomNumber: 'A-104', floor: 1, type: '1-Bedroom', price: 320, status: 'Available', statusLabelKh: 'ទំនេរ' },
-  { property: 'Whispering Pines Estate', roomNumber: 'A-201', floor: 2, type: '2-Bedroom', price: 290, status: 'Occupied', statusLabelKh: 'ជួលរួច' },
-  { property: 'Whispering Pines Estate', roomNumber: 'A-202', floor: 2, type: 'Studio', price: 280, status: 'Available', statusLabelKh: 'ទំនេរ' },
-  { property: 'Whispering Pines Estate', roomNumber: 'A-203', floor: 2, type: '1-Bedroom', price: 300, status: 'Available', statusLabelKh: 'ទំនេរ' },
-  { property: 'Whispering Pines Estate', roomNumber: 'A-204', floor: 2, type: 'Studio', price: 260, status: 'Available', statusLabelKh: 'ទំនេរ' },
-  { property: 'Whispering Pines Estate', roomNumber: 'A-301', floor: 3, type: '1-Bedroom', price: 270, status: 'Occupied', statusLabelKh: 'ជួលរួច' },
-  { property: 'Whispering Pines Estate', roomNumber: 'A-302', floor: 3, type: 'Studio', price: 270, status: 'Available', statusLabelKh: 'ទំនេរ' },
-  { property: 'Whispering Pines Estate', roomNumber: 'A-303', floor: 3, type: 'Penthouse', price: 450, status: 'Available', statusLabelKh: 'ទំនេរ' },
-
-  // Horizon Vista Estates
-  { property: 'Horizon Vista Estates', roomNumber: 'B-101', floor: 1, type: 'Studio', price: 300, status: 'Available', statusLabelKh: 'ទំនេរ' },
-  { property: 'Horizon Vista Estates', roomNumber: 'B-102', floor: 1, type: '1-Bedroom', price: 340, status: 'Available', statusLabelKh: 'ទំនេរ' },
-  { property: 'Horizon Vista Estates', roomNumber: 'B-105', floor: 1, type: '2-Bedroom', price: 350, status: 'Occupied', statusLabelKh: 'ជួលរួច' },
-  { property: 'Horizon Vista Estates', roomNumber: 'B-201', floor: 2, type: 'Studio', price: 310, status: 'Available', statusLabelKh: 'ទំនេរ' },
-  { property: 'Horizon Vista Estates', roomNumber: 'B-202', floor: 2, type: '1-Bedroom', price: 350, status: 'Available', statusLabelKh: 'ទំនេរ' },
-  { property: 'Horizon Vista Estates', roomNumber: 'B-301', floor: 3, type: 'Penthouse', price: 420, status: 'Available', statusLabelKh: 'ទំនេរ' },
-
-  // Rose Garden Apartments
-  { property: 'Rose Garden Apartments', roomNumber: 'C-101', floor: 1, type: 'Studio', price: 220, status: 'Available', statusLabelKh: 'ទំនេរ' },
-  { property: 'Rose Garden Apartments', roomNumber: 'C-102', floor: 1, type: '1-Bedroom', price: 250, status: 'Available', statusLabelKh: 'ទំនេរ' },
-  { property: 'Rose Garden Apartments', roomNumber: 'C-201', floor: 2, type: 'Studio', price: 230, status: 'Available', statusLabelKh: 'ទំនេរ' },
-  { property: 'Rose Garden Apartments', roomNumber: 'C-202', floor: 2, type: '2-Bedroom', price: 280, status: 'Available', statusLabelKh: 'ទំនេរ' }
-]
-
-const availableRoomOptions = computed<ComboboxOption[]>(() => {
-  const filtered = PROPERTY_ROOMS.filter(
-    (r) => !form.value.propertyName || r.property === form.value.propertyName
-  )
-
-  return filtered.map((r) => {
-    let badgeVariant: ComboboxOption['badgeVariant'] = 'outline'
-    if (r.status === 'Available') badgeVariant = 'outlineSuccess'
-    else if (r.status === 'Reserved') badgeVariant = 'outlineWarning'
-    else if (r.status === 'Maintenance') badgeVariant = 'outlineDestructive'
-
-    // Disabled rule: ពេលបន្ទប់ណាដែលជួលរួចហើយ (Occupied) ត្រូវ disabled
-    // លើកលែងតែករណីកំពុងកែប្រែ (Edit) អ្នកជួលដែលកំពុងស្នាក់នៅក្នុងបន្ទប់នោះស្រាប់
-    const isOccupied = r.status === 'Occupied'
-    const isCurrentTenantRoom = isEdit.value && form.value.roomNumber === r.roomNumber
-    const isDisabled = isOccupied && !isCurrentTenantRoom
-
-    return {
-      label: `បន្ទប់ ${r.roomNumber}`,
-      value: r.roomNumber,
-      subtext: `ជាន់ទី ${r.floor} • ${r.type} • $${r.price}/ខែ`,
-      badge: isOccupied ? 'ជួលរួច (Occupied)' : r.statusLabelKh,
-      badgeVariant: isOccupied ? 'outline' : badgeVariant,
-      disabled: isDisabled,
-      meta: {
-        price: r.price,
-        floor: r.floor,
-        type: r.type,
-        property: r.property,
-        isOccupied
-      }
-    }
-  })
-})
 
 function handleRoomSelect(option: any) {
   form.value.roomNumber = String(option.value)
@@ -309,23 +235,14 @@ function handleSubmit() {
               />
             </div>
 
-            <!-- Room Number -->
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">
-                បន្ទប់ជួល (Room Number) <span class="text-rose-500">*</span>
-              </label>
-              <AppCombobox
-                v-model="form.roomNumber"
-                :options="availableRoomOptions"
-                placeholder="ជ្រើសរើសបន្ទប់... (Select Room)"
-                search-placeholder="វាយស្វែងរកលេខបន្ទប់, ជាន់, ឬតម្លៃ..."
-                empty-text="រកមិនឃើញបន្ទប់នេះទេ (No room found)"
-                :prefix-icon="DoorOpen"
-                :allow-custom="true"
-                custom-label-prefix="ប្រើបន្ទប់ថ្មី"
-                @select="handleRoomSelect"
-              />
-            </div>
+            <!-- Room Number (Reusable RoomSelect) -->
+            <RoomSelect
+              v-model="form.roomNumber"
+              :property-name="form.propertyName"
+              :is-edit="isEdit"
+              :current-room-number="tenant?.roomNumber"
+              @select="handleRoomSelect"
+            />
 
             <!-- Monthly Rent Price -->
             <div>

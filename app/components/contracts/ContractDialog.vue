@@ -13,6 +13,7 @@ import AppSelect from '~/components/ui/AppSelect.vue'
 import Input from '~/components/ui/input/Input.vue'
 import AppDatePicker from '~/components/ui/AppDatePicker.vue'
 import AppCombobox, { type ComboboxOption } from '~/components/ui/AppCombobox.vue'
+import RoomSelect from '~/components/properties/RoomSelect.vue'
 import {
   FileText,
   User,
@@ -83,45 +84,6 @@ const defaultForm: ContractFormData = {
 }
 
 const form = ref<ContractFormData>({ ...defaultForm })
-
-// Room list options per property
-const PROPERTY_ROOMS = [
-  { property: 'Whispering Pines Estate', roomNumber: 'A-101', floor: 1, type: 'Studio', price: 280, status: 'Occupied' },
-  { property: 'Whispering Pines Estate', roomNumber: 'A-102', floor: 1, type: '1-Bedroom', price: 310, status: 'Occupied' },
-  { property: 'Whispering Pines Estate', roomNumber: 'A-103', floor: 1, type: 'Studio', price: 280, status: 'Available' },
-  { property: 'Whispering Pines Estate', roomNumber: 'A-104', floor: 1, type: '1-Bedroom', price: 320, status: 'Available' },
-  { property: 'Whispering Pines Estate', roomNumber: 'A-201', floor: 2, type: '2-Bedroom', price: 290, status: 'Occupied' },
-  { property: 'Whispering Pines Estate', roomNumber: 'A-202', floor: 2, type: 'Studio', price: 280, status: 'Available' },
-  { property: 'Whispering Pines Estate', roomNumber: 'A-203', floor: 2, type: '1-Bedroom', price: 300, status: 'Available' },
-  { property: 'Whispering Pines Estate', roomNumber: 'A-301', floor: 3, type: '1-Bedroom', price: 270, status: 'Occupied' },
-  { property: 'Horizon Vista Estates', roomNumber: 'B-101', floor: 1, type: 'Studio', price: 300, status: 'Available' },
-  { property: 'Horizon Vista Estates', roomNumber: 'B-102', floor: 1, type: '1-Bedroom', price: 340, status: 'Available' },
-  { property: 'Horizon Vista Estates', roomNumber: 'B-105', floor: 1, type: '2-Bedroom', price: 350, status: 'Occupied' },
-  { property: 'Rose Garden Apartments', roomNumber: 'C-101', floor: 1, type: 'Studio', price: 220, status: 'Available' },
-  { property: 'Rose Garden Apartments', roomNumber: 'C-102', floor: 1, type: '1-Bedroom', price: 250, status: 'Available' }
-]
-
-const availableRoomOptions = computed<ComboboxOption[]>(() => {
-  const filtered = PROPERTY_ROOMS.filter(
-    (r) => !form.value.propertyName || r.property === form.value.propertyName
-  )
-
-  return filtered.map((r) => {
-    const isOccupied = r.status === 'Occupied'
-    const isCurrentContractRoom = isEdit.value && form.value.roomNumber === r.roomNumber
-    const isDisabled = isOccupied && !isCurrentContractRoom
-
-    return {
-      label: `បន្ទប់ ${r.roomNumber}`,
-      value: r.roomNumber,
-      subtext: `ជាន់ទី ${r.floor} • ${r.type} • $${r.price}/ខែ`,
-      badge: isOccupied ? 'ជួលរួច (Occupied)' : 'ទំនេរ (Available)',
-      badgeVariant: isOccupied ? 'outline' : 'outlineSuccess',
-      disabled: isDisabled,
-      meta: { price: r.price, floor: r.floor, type: r.type, isOccupied }
-    }
-  })
-})
 
 // Existing Tenants Quick Suggestion
 const TENANT_SUGGESTIONS = [
@@ -253,22 +215,14 @@ function handleSubmit() {
               />
             </div>
 
-            <!-- Room Selector with Combobox -->
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">
-                បន្ទប់ជួល (Room Number) <span class="text-rose-500">*</span>
-              </label>
-              <AppCombobox
-                v-model="form.roomNumber"
-                :options="availableRoomOptions"
-                placeholder="ជ្រើសរើសបន្ទប់..."
-                search-placeholder="ស្វែងរកបន្ទប់..."
-                :prefix-icon="DoorOpen"
-                :allow-custom="true"
-                custom-label-prefix="ប្រើបន្ទប់"
-                @select="handleRoomSelect"
-              />
-            </div>
+            <!-- Room Selector (Reusable RoomSelect) -->
+            <RoomSelect
+              v-model="form.roomNumber"
+              :property-name="form.propertyName"
+              :is-edit="isEdit"
+              :current-room-number="contract?.roomNumber"
+              @select="handleRoomSelect"
+            />
           </div>
         </div>
 
