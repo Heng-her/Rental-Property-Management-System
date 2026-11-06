@@ -300,17 +300,27 @@ Meter information includes:
 
 Support utility pricing configurations:
 
-- Price per unit.
-- Unit of measurement.
+- Price per unit / rate.
+- Unit of measurement (e.g. kWh, m³, per person/headcount, per room/month).
 - Effective start date.
 - Effective end date.
 - Property-specific pricing.
+
+Water Pricing Models (គំរូនៃការគិតថ្លៃទឹកស្អាត):
+1. **Metered Volume (គិតតាមកុងទ័រជាក់ស្តែង)**: $ / m³ ឬ ៛ / m³ (ឧ. $0.60/m³ ឬ 2,500 ៛/m³) ដោយកត់លេខកុងទ័រ (Current - Previous) × Rate។
+2. **Per Person / Headcount (គិតតាមចំនួនមនុស្សស្នាក់នៅ)**: ៛ ឬ $ ក្នុង ១ នាក់/ខែ (ឧ. 8,000 ៛ ឬ 10,000 ៛/នាក់/ខែ) ដោយយកចំនួនអ្នកស្នាក់នៅក្នុងបន្ទប់ × តម្លៃក្នុង ១ នាក់ (មិនចាំបាច់មានកុងទ័រទឹកឡើយ)។
+3. **Flat Rate per Room (គិតម៉ៅដាច់តាមបន្ទប់)**: តម្លៃថេរប្រចាំបន្ទប់ (ឧ. $5/បន្ទប់/ខែ ឬ 20,000 ៛/បន្ទប់/ខែ)។
 
 Never overwrite historical utility rates.
 
 ### 4.8 Meter Reading Management
 
 Meter readings must be recorded by billing period.
+
+Lifecycle & Contract Binding (វដ្តជីវិតកត់ត្រាទឹក-ភ្លើងត្រូវភ្ជាប់ជាមួយកិច្ចសន្យាជួល):
+- Auto-creation upon move-in: When a tenant rents a room (active contract created), the room utility tracking is automatically initiated with move-in initial readings.
+- Billing Cycle: Meter readings are recorded at the end of each month when the landlord/staff collects monthly rent and utility charges.
+- Active Tenants Only (បង្ហាញតែបន្ទប់មានអ្នកជួល): Only currently occupied rooms with ACTIVE rental contracts are displayed on `/utilities` for monthly readings. When a tenant moves out or the contract is terminated/expired, the vacant room must NOT be shown in the `/utilities` monthly reading view.
 
 Each reading should include:
 
@@ -595,6 +605,7 @@ Never trust frontend role checks as the only security mechanism.
 18. Billing periods must use consistent date and timezone rules.
 19. Every sensitive financial action must have an audit trail.
 20. Data belonging to one owner or organization must not be accessible to unauthorized users.
+21. Utilities Life-Cycle & Contract Binding: Utility meter reading tracking for a room is automatically initiated when an active rental contract is created (move-in initial reading). Meter readings are recorded monthly at the end of each billing cycle for rent/fee collection. Crucially, on the `/utilities` monthly readings page, ONLY rooms with currently ACTIVE rental contracts are displayed. When a tenant moves out or the contract is terminated/expired, vacant rooms must NOT be shown in the monthly utility reading view.
 
 ---
 

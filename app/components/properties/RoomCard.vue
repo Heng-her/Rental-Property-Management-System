@@ -189,7 +189,7 @@ function handleCopy() {
       <div class="flex-1">
         <!-- Tenant Exists -->
         <div v-if="room.tenantName"
-          class="rounded-xl border border-slate-100 bg-slate-50/70 py-2 sm:py-2.5 flex items-center gap-2">
+          class="rounded-xl border border-slate-100 bg-slate-50/70 p-2 sm:p-2.5 flex items-center gap-2">
           <AppAvatar :name="room.tenantName" size="sm" class="shrink-0 ring-1 ring-slate-200" />
           <div class="flex-1 min-w-0">
             <div class="flex items-center justify-between gap-1">
