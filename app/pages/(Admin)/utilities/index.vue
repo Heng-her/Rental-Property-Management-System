@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import {
   Zap,
   Droplets,
@@ -377,13 +377,37 @@ const totalWaterCost = computed(() => {
     .reduce((sum, r) => sum + calculateCost(r), 0)
 })
 
-// Inline Batch Calculation Helpers
+// Local inputs dictionary for smooth editing & comparison
+const tempInputs = ref<Record<string, number | null>>({})
+
+// Initialize & keep tempInputs in sync with readings
+watch(
+  () => readings.value,
+  (list) => {
+    for (const r of list) {
+      if (!(r.id in tempInputs.value)) {
+        tempInputs.value[r.id] = r.currentReading
+      }
+    }
+  },
+  { immediate: true, deep: true }
+)
+
+function isRowModified(row: MeterReadingRecord): boolean {
+  if (row.billingMethod === 'per_person') return false
+  const tempVal = tempInputs.value[row.id]
+  if (tempVal === undefined) return false
+  return tempVal !== row.currentReading
+}
+
+// Inline Calculation Helpers
 function calculateConsumption(row: MeterReadingRecord): number {
   if (row.billingMethod === 'per_person') {
     return row.occupantsCount || 1
   }
-  if (row.currentReading === null || row.currentReading === undefined) return 0
-  return Math.max(0, row.currentReading - row.prevReading)
+  const val = tempInputs.value[row.id] ?? row.currentReading
+  if (val === null || val === undefined) return 0
+  return Math.max(0, val - row.prevReading)
 }
 
 function calculateCost(row: MeterReadingRecord): number {
@@ -399,8 +423,9 @@ function calculateCost(row: MeterReadingRecord): number {
 
 function isRowNegative(row: MeterReadingRecord): boolean {
   if (row.billingMethod === 'per_person') return false
-  if (row.currentReading === null || row.currentReading === undefined) return false
-  return row.currentReading < row.prevReading
+  const val = tempInputs.value[row.id] ?? row.currentReading
+  if (val === null || val === undefined) return false
+  return val < row.prevReading
 }
 
 function handleInlineReadingChange(row: MeterReadingRecord) {
@@ -421,6 +446,29 @@ function handleInlineReadingChange(row: MeterReadingRecord) {
   const diff = row.currentReading - row.prevReading
   const isSpike = row.utilityType === 'electricity' ? diff > 400 : diff > 35
   row.status = isSpike ? 'Anomaly' : 'Recorded'
+}
+
+function saveReading(row: MeterReadingRecord) {
+  const val = tempInputs.value[row.id]
+  if (val === null || val === undefined || isNaN(val)) {
+    alert('សូមបញ្ចូលលេខកុងទ័រត្រឹមត្រូវសិន!')
+    return
+  }
+  if (isRowNegative(row)) {
+    alert(`លេខថ្មីមិនអាចតូចជាងលេខកុងទ័រចាស់ (${row.prevReading}) បានឡើយ!`)
+    return
+  }
+
+  // Save directly without modal and show Toast notification
+  row.currentReading = val
+  tempInputs.value[row.id] = val
+  handleInlineReadingChange(row)
+  row.readingDate = new Date().toISOString().split('T')[0]
+
+  const utilityLabel = row.utilityType === 'electricity' ? 'អគ្គិសនី' : 'ទឹកស្អាត'
+  showToast(
+    `បានរក្សាទុកលេខកុងទ័រ ${utilityLabel} បន្ទប់ ${row.roomNumber} (${val} ${row.unitName}) ដោយជោគជ័យ!`
+  )
 }
 
 export interface RoomUtilityGroup {
@@ -465,17 +513,6 @@ const groupedRooms = computed<RoomUtilityGroup[]>(() => {
 
   return Array.from(map.values())
 })
-
-// Save All Batch Readings
-function handleSaveAllBatch() {
-  const hasNegative = readings.value.some((r) => isRowNegative(r))
-  if (hasNegative) {
-    alert('មានលេខកុងទ័រដែលតូចជាងលេខចាស់! សូមពិនិត្យជួរដេកដែលមានសញ្ញាក្រហមសិន។')
-    return
-  }
-
-  showToast(`បានរក្សាទុកលេខកុងទ័រខែ ${selectedMonth.value} ទាំងអស់ដោយជោគជ័យ!`)
-}
 
 // Push to Monthly Billing Workflow
 function handlePushToBilling() {
@@ -608,10 +645,6 @@ function saveRate(rate: UtilityRateItem) {
 
       <!-- Action Buttons for Monthly Readings -->
       <div v-if="activeTab === 'readings'" class="flex items-center gap-2.5">
-        <Button variant="outline" size="sm" @click="handleSaveAllBatch">
-          <CheckCircle2 class="h-4 w-4 mr-1.5 text-emerald-600" />
-          រក្សាទុកទាំងអស់
-        </Button>
         <Button variant="primary" size="sm" @click="handlePushToBilling">
           <Receipt class="h-4 w-4 mr-1.5" />
           បញ្ជូនទៅចេញវិក្កយបត្រ
@@ -627,23 +660,23 @@ function saveRate(rate: UtilityRateItem) {
       </div>
     </div>
 
-    <!-- Summary KPI Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <!-- Summary KPI Cards (2 cols on mobile, 4 cols on desktop) -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
       <!-- KPI 1: Reading Progress -->
-      <Card class="border-slate-200/80 shadow-2xs">
-        <CardContent class="p-5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-500">វឌ្ឍនភាពកត់ត្រាខែនេះ</span>
-            <div class="h-8 w-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
-              <CheckCircle2 class="h-4 w-4" />
+      <Card class="border-slate-200/80 shadow-2xs bg-white hover:bg-emerald-50/30 hover:border-emerald-300 transition-all duration-200 hover:shadow-xs cursor-default">
+        <CardContent class="p-3.5 sm:p-5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] sm:text-xs font-medium text-slate-500 truncate">វឌ្ឍនភាពកត់ត្រាខែនេះ</span>
+            <div class="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+              <CheckCircle2 class="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </div>
           </div>
-          <div class="mt-2 flex items-baseline gap-2">
-            <div class="text-2xl font-bold text-slate-900">{{ recordedReadingsCount }}/{{ totalMetersCount }}</div>
-            <span class="text-xs font-semibold text-emerald-600">{{ completionRate }}% រួចរាល់</span>
+          <div class="mt-2 flex flex-wrap items-baseline gap-1.5 sm:gap-2">
+            <div class="text-xl sm:text-2xl font-bold text-slate-900">{{ recordedReadingsCount }}/{{ totalMetersCount }}</div>
+            <span class="text-[10px] sm:text-xs font-semibold text-emerald-600 truncate">{{ completionRate }}% រួចរាល់</span>
           </div>
           <!-- Progress Bar -->
-          <div class="w-full bg-slate-100 rounded-full h-1.5 mt-3 overflow-hidden">
+          <div class="w-full bg-slate-100 rounded-full h-1.5 mt-2.5 sm:mt-3 overflow-hidden">
             <div class="bg-emerald-600 h-1.5 rounded-full transition-all duration-500"
               :style="{ width: `${completionRate}%` }"></div>
           </div>
@@ -651,59 +684,59 @@ function saveRate(rate: UtilityRateItem) {
       </Card>
 
       <!-- KPI 2: Electricity Usage -->
-      <Card class="border-slate-200/80 shadow-2xs">
-        <CardContent class="p-5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-500">អគ្គិសនីប្រើសរុប (Electricity)</span>
-            <div class="h-8 w-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
-              <Zap class="h-4 w-4" />
+      <Card class="border-slate-200/80 shadow-2xs bg-white hover:bg-amber-50/30 hover:border-amber-300 transition-all duration-200 hover:shadow-xs cursor-default">
+        <CardContent class="p-3.5 sm:p-5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] sm:text-xs font-medium text-slate-500 truncate">អគ្គិសនីប្រើសរុប (Electricity)</span>
+            <div class="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+              <Zap class="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </div>
           </div>
-          <div class="mt-2 flex items-baseline gap-2">
-            <div class="text-2xl font-bold font-mono text-slate-900">{{ totalElectricityKwh.toLocaleString() }}</div>
-            <span class="text-xs text-slate-500">kWh</span>
+          <div class="mt-2 flex flex-wrap items-baseline gap-1 sm:gap-2">
+            <div class="text-xl sm:text-2xl font-bold font-mono text-slate-900">{{ totalElectricityKwh.toLocaleString() }}</div>
+            <span class="text-[11px] sm:text-xs text-slate-500">kWh</span>
           </div>
-          <div class="mt-1 text-xs text-amber-700 font-semibold flex items-center gap-1">
-            <span>សរុបទឹកប្រាក់៖ ${{ totalElectricityCost.toFixed(2) }}</span>
+          <div class="mt-1 text-[10px] sm:text-xs text-amber-700 font-semibold flex items-center gap-1 truncate">
+            <span>សរុប៖ ${{ totalElectricityCost.toFixed(2) }}</span>
           </div>
         </CardContent>
       </Card>
 
       <!-- KPI 3: Water Usage -->
-      <Card class="border-slate-200/80 shadow-2xs">
-        <CardContent class="p-5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-500">ទឹកស្អាតប្រើសរុប (Water)</span>
-            <div class="h-8 w-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center">
-              <Droplets class="h-4 w-4" />
+      <Card class="border-slate-200/80 shadow-2xs bg-white hover:bg-sky-50/30 hover:border-sky-300 transition-all duration-200 hover:shadow-xs cursor-default">
+        <CardContent class="p-3.5 sm:p-5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] sm:text-xs font-medium text-slate-500 truncate">ទឹកស្អាតប្រើសរុប (Water)</span>
+            <div class="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+              <Droplets class="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </div>
           </div>
-          <div class="mt-2 flex items-baseline gap-2">
-            <div class="text-2xl font-bold font-mono text-slate-900">{{ totalWaterM3.toLocaleString() }}</div>
-            <span class="text-xs text-slate-500">m³</span>
+          <div class="mt-2 flex flex-wrap items-baseline gap-1 sm:gap-2">
+            <div class="text-xl sm:text-2xl font-bold font-mono text-slate-900">{{ totalWaterM3.toLocaleString() }}</div>
+            <span class="text-[11px] sm:text-xs text-slate-500">m³</span>
           </div>
-          <div class="mt-1 text-xs text-sky-700 font-semibold flex items-center gap-1">
-            <span>សរុបទឹកប្រាក់៖ ${{ totalWaterCost.toFixed(2) }}</span>
+          <div class="mt-1 text-[10px] sm:text-xs text-sky-700 font-semibold flex items-center gap-1 truncate">
+            <span>សរុប៖ ${{ totalWaterCost.toFixed(2) }}</span>
           </div>
         </CardContent>
       </Card>
 
       <!-- KPI 4: Pending & Anomalies -->
-      <Card class="border-slate-200/80 shadow-2xs">
-        <CardContent class="p-5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-500">មិនទាន់កត់ & មិនប្រក្រតី</span>
-            <div class="h-8 w-8 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center">
-              <AlertTriangle class="h-4 w-4" />
+      <Card class="border-slate-200/80 shadow-2xs bg-white hover:bg-rose-50/30 hover:border-rose-300 transition-all duration-200 hover:shadow-xs cursor-default">
+        <CardContent class="p-3.5 sm:p-5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] sm:text-xs font-medium text-slate-500 truncate">មិនទាន់កត់ & មិនប្រក្រតី</span>
+            <div class="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+              <AlertTriangle class="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </div>
           </div>
-          <div class="mt-2 flex items-baseline gap-2">
-            <div class="text-2xl font-bold text-rose-700">{{ pendingReadingsCount }}</div>
-            <span class="text-xs text-slate-500">នៅសល់មិនទាន់កត់</span>
+          <div class="mt-2 flex flex-wrap items-baseline gap-1 sm:gap-2">
+            <div class="text-xl sm:text-2xl font-bold text-rose-700">{{ pendingReadingsCount }}</div>
+            <span class="text-[11px] sm:text-xs text-slate-500">នៅសល់មិនទាន់កត់</span>
           </div>
-          <div class="mt-1 text-xs text-slate-500 flex items-center gap-1.5">
-            <span class="inline-block h-2 w-2 rounded-full bg-rose-500"></span>
-            <span>{{ anomalyReadingsCount }} ករណីកើនខ្ពស់ខុសប្រក្រតី</span>
+          <div class="mt-1 text-[10px] sm:text-xs text-slate-500 flex items-center gap-1.5 truncate">
+            <span class="inline-block h-1.5 w-1.5 sm:h-2 sm:w-2 rounded-full bg-rose-500 shrink-0"></span>
+            <span class="truncate">{{ anomalyReadingsCount }} ករណីកើនខ្ពស់ខុសប្រក្រតី</span>
           </div>
         </CardContent>
       </Card>
@@ -771,12 +804,12 @@ function saveRate(rate: UtilityRateItem) {
       <!-- Room Readings Card Grid -->
       <div v-if="groupedRooms.length > 0" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         <Card v-for="room in groupedRooms" :key="room.roomNumber" :class="[
-          'border transition-all duration-200 shadow-2xs hover:shadow-sm',
+          'group border transition-all duration-200 shadow-2xs hover:shadow-md cursor-pointer',
           room.hasAnomaly
-            ? 'border-rose-300 ring-1 ring-rose-200/70 bg-rose-50/10'
+            ? 'border-rose-300 ring-1 ring-rose-200/70 bg-rose-50/15 hover:bg-rose-50/35 hover:border-rose-400'
             : room.isAllRecorded
-              ? 'border-emerald-200/80 hover:border-emerald-300'
-              : 'border-slate-200/90 hover:border-slate-300'
+              ? 'border-emerald-200/80 hover:border-emerald-300 bg-white hover:bg-emerald-50/25'
+              : 'border-slate-200/90 hover:border-slate-300 bg-white hover:bg-slate-50/90'
         ]">
           <!-- Room Card Header -->
           <CardHeader class="p-4 pb-3 border-b border-slate-100 flex flex-row items-start justify-between space-y-0">
@@ -813,9 +846,9 @@ function saveRate(rate: UtilityRateItem) {
             <div v-for="row in room.readings" :key="row.id" :class="[
               'p-3 rounded-xl border transition-colors',
               row.utilityType === 'electricity'
-                ? 'bg-amber-50/40 border-amber-200/70'
-                : 'bg-sky-50/40 border-sky-200/70',
-              isRowNegative(row) ? 'bg-rose-50 border-rose-300' : ''
+                ? 'bg-amber-50/40 border-amber-200/70 hover:bg-amber-50/70'
+                : 'bg-sky-50/40 border-sky-200/70 hover:bg-sky-50/70',
+              isRowNegative(row) ? 'bg-rose-50 border-rose-300 hover:bg-rose-100/50' : ''
             ]">
               <!-- Utility Header Line -->
               <div class="flex items-center justify-between mb-2">
@@ -879,15 +912,49 @@ function saveRate(rate: UtilityRateItem) {
                     'p-2 rounded-lg border transition-all',
                     isRowNegative(row)
                       ? 'bg-rose-50 border-rose-300 ring-1 ring-rose-200'
-                      : 'bg-white border-slate-200/90'
+                      : isRowModified(row)
+                        ? 'bg-emerald-50/50 border-emerald-400 ring-1 ring-emerald-200'
+                        : 'bg-white border-slate-200/90'
                   ]">
-                    <div class="text-[10px] font-semibold text-slate-500">លេខថ្មី (Current Input)</div>
-                    <div class="flex items-center gap-1 mt-0.5">
-                      <Input v-model.number="row.currentReading" type="number" step="any" placeholder="លេខថ្មី..." :class="[
-                        'h-7 text-xs font-mono font-bold text-center w-full px-1 bg-transparent',
-                        isRowNegative(row) ? 'text-rose-700' : 'text-slate-900'
-                      ]" @input="handleInlineReadingChange(row)" />
+                    <div class="flex items-center justify-between text-[10px] font-semibold">
+                      <span :class="isRowNegative(row) ? 'text-rose-700' : isRowModified(row) ? 'text-emerald-700' : 'text-slate-500'">
+                        {{ isRowModified(row) ? 'លេខថ្មី (មិនទាន់ Save)' : 'លេខថ្មី (Current Input)' }}
+                      </span>
+                      <span v-if="isRowModified(row)" class="text-[9px] text-emerald-600 font-normal">
+                        Enter ឬ ✓
+                      </span>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 mt-0.5">
+                      <Input
+                        v-model.number="tempInputs[row.id]"
+                        type="number"
+                        step="any"
+                        placeholder="លេខថ្មី..."
+                        :class="[
+                          'h-7 text-xs font-mono font-bold text-center w-full px-1 bg-transparent',
+                          isRowNegative(row)
+                            ? 'text-rose-700'
+                            : isRowModified(row)
+                              ? 'text-emerald-800'
+                              : 'text-slate-900'
+                        ]"
+                        @keydown.enter="saveReading(row)"
+                      />
                       <span class="text-[10px] text-slate-500 font-mono shrink-0">{{ row.unitName }}</span>
+
+                      <!-- Save / Update Button (Direct Save with Toast) -->
+                      <Button
+                        v-if="isRowModified(row)"
+                        variant="primary"
+                        size="icon-xs"
+                        class="h-6 w-6 rounded-md shrink-0 shadow-xs"
+                        :disabled="isRowNegative(row)"
+                        title="ចុចដើម្បីរក្សាទុក (Save)"
+                        @click.stop="saveReading(row)"
+                      >
+                        <Check class="h-3.5 w-3.5" />
+                      </Button>
                     </div>
                   </div>
                 </div>
@@ -903,13 +970,13 @@ function saveRate(rate: UtilityRateItem) {
                 <div class="mt-2 pt-2 border-t border-slate-200/50 flex items-center justify-between text-xs">
                   <div class="text-slate-500 text-[11px]">
                     ប្រើប្រាស់៖
-                    <span v-if="row.currentReading !== null" class="font-mono font-bold text-slate-800">
+                    <span v-if="tempInputs[row.id] !== null && tempInputs[row.id] !== undefined" class="font-mono font-bold text-slate-800">
                       {{ calculateConsumption(row) }} {{ row.unitName }}
                     </span>
                     <span v-else class="text-slate-400 font-normal">មិនទាន់កត់</span>
                   </div>
                   <div class="font-mono font-bold">
-                    <span v-if="row.currentReading !== null" class="text-emerald-700">
+                    <span v-if="tempInputs[row.id] !== null && tempInputs[row.id] !== undefined" class="text-emerald-700">
                       ${{ calculateCost(row).toFixed(2) }}
                     </span>
                     <span v-else class="text-slate-300">-</span>
@@ -921,7 +988,7 @@ function saveRate(rate: UtilityRateItem) {
 
           <!-- Room Card Footer -->
           <CardFooter
-            class="p-3.5 pt-2.5 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between text-xs">
+            class="p-3.5 pt-2.5 border-t border-slate-100 bg-slate-50/50 group-hover:bg-slate-100/50 transition-colors flex items-center justify-between text-xs">
             <span class="text-slate-500 text-[11px]">សរុបទឹក-ភ្លើងបន្ទប់នេះ៖</span>
             <span class="text-sm font-bold font-mono text-slate-900">
               ${{ room.totalRoomCost.toFixed(2) }}
@@ -960,7 +1027,7 @@ function saveRate(rate: UtilityRateItem) {
       <!-- Rate Cards Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <Card v-for="rate in rateCards" :key="rate.id"
-          class="border-slate-200/80 shadow-2xs hover:border-slate-300 transition">
+          class="border-slate-200/80 shadow-2xs hover:border-slate-300 bg-white hover:bg-slate-50/80 hover:shadow-md transition-all duration-200 cursor-pointer">
           <CardHeader class="p-5 pb-3 border-b border-slate-100 flex flex-row items-center justify-between space-y-0">
             <div class="flex items-center gap-2.5">
               <div :class="[
