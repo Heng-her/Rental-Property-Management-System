@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import {
   ArrowLeft,
   Printer,
@@ -15,9 +15,11 @@ import Button from '~/components/ui/button/Button.vue'
 import Badge from '~/components/ui/badge/Badge.vue'
 import TelegramButton from '~/components/ui/TelegramButton.vue'
 import InvoicePrintView from '~/components/invoices/InvoicePrintView.vue'
+import InvoiceThemeSelector from '~/components/invoices/InvoiceThemeSelector.vue'
 import InvoicePaymentDialog from '~/components/invoices/InvoicePaymentDialog.vue'
 import InvoiceDialog from '~/components/invoices/InvoiceDialog.vue'
 import type { Invoice, InvoicePaymentRecord } from '~/types/invoice'
+import type { InvoiceThemeId } from '~/components/invoices/invoiceThemes'
 
 definePageMeta({
   layout: 'admin'
@@ -34,6 +36,24 @@ useHead({
 const isPaymentDialogOpen = ref(false)
 const isEditDialogOpen = ref(false)
 const toastMessage = ref<string | null>(null)
+
+// Invoice Theme State (defaults to 'indigo', loads from / syncs with localStorage)
+const selectedThemeId = ref<InvoiceThemeId>('indigo')
+
+onMounted(() => {
+  if (typeof window !== 'undefined' && window.localStorage) {
+    const saved = localStorage.getItem('smartrent_invoice_theme') as InvoiceThemeId
+    if (saved && ['indigo', 'amber', 'corporate', 'emerald', 'rose', 'slate'].includes(saved)) {
+      selectedThemeId.value = saved
+    }
+  }
+})
+
+watch(selectedThemeId, (newVal) => {
+  if (typeof window !== 'undefined' && window.localStorage) {
+    localStorage.setItem('smartrent_invoice_theme', newVal)
+  }
+})
 
 function showToast(msg: string) {
   toastMessage.value = msg
@@ -252,8 +272,11 @@ function handleEditSave(updated: Invoice) {
       </div>
     </div>
 
+    <!-- Invoice Theme & Color Selector (Hidden during Print) -->
+    <InvoiceThemeSelector v-model="selectedThemeId" />
+
     <!-- Printable Invoice Document (Styled based on UI/invoice/ screenshots) -->
-    <InvoicePrintView :invoice="invoice" />
+    <InvoicePrintView :invoice="invoice" :theme="selectedThemeId" />
 
     <!-- Payment Dialog -->
     <InvoicePaymentDialog

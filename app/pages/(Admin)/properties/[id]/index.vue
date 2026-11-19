@@ -123,7 +123,7 @@ const rooms = ref<RoomItem[]>([
     price: 250,
     status: 'Occupied',
     statusLabelKh: 'ជួលរួច',
-    imageUrl: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=600&q=80',
+    icon: 'Home',
     tenantName: 'ចាន់ សុខា (Chan Sokha)',
     tenantPhone: '098 765 432',
     contractEndDate: '31/12/2026',
@@ -139,7 +139,7 @@ const rooms = ref<RoomItem[]>([
     price: 320,
     status: 'Occupied',
     statusLabelKh: 'ជួលរួច',
-    imageUrl: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=600&q=80',
+    icon: 'Bed',
     tenantName: 'គង់ វណ្ណៈ (Kong Vannak)',
     tenantPhone: '017 112 233',
     contractEndDate: '15/08/2026',
@@ -155,6 +155,7 @@ const rooms = ref<RoomItem[]>([
     price: 250,
     status: 'Available',
     statusLabelKh: 'ទំនេរ',
+    icon: 'DoorOpen',
     electricityReading: 540,
     waterReading: 180
   },
@@ -167,6 +168,7 @@ const rooms = ref<RoomItem[]>([
     price: 320,
     status: 'Maintenance',
     statusLabelKh: 'កំពុងជួសជុល',
+    icon: 'Bed',
     electricityReading: 720,
     waterReading: 195
   },
@@ -179,7 +181,7 @@ const rooms = ref<RoomItem[]>([
     price: 260,
     status: 'Occupied',
     statusLabelKh: 'ជួលរួច',
-    imageUrl: 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=600&q=80',
+    icon: 'Home',
     tenantName: 'សេង ពិសិដ្ឋ (Seng Piseth)',
     tenantPhone: '085 445 566',
     contractEndDate: '30/11/2026',
@@ -195,7 +197,7 @@ const rooms = ref<RoomItem[]>([
     price: 450,
     status: 'Occupied',
     statusLabelKh: 'ជួលរួច',
-    imageUrl: 'https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&w=600&q=80',
+    icon: 'BedDouble',
     tenantName: 'ម៉ៅ វល័ក្ខ (Mao Vorleak)',
     tenantPhone: '010 998 877',
     contractEndDate: '28/02/2027',
@@ -211,6 +213,7 @@ const rooms = ref<RoomItem[]>([
     price: 330,
     status: 'Available',
     statusLabelKh: 'ទំនេរ',
+    icon: 'Bed',
     electricityReading: 410,
     waterReading: 115
   },
@@ -223,6 +226,7 @@ const rooms = ref<RoomItem[]>([
     price: 260,
     status: 'Reserved',
     statusLabelKh: 'កក់ទុក',
+    icon: 'Home',
     tenantName: 'លីណា (កក់ប្រាក់ $100)',
     tenantPhone: '096 332 211',
     contractEndDate: 'ចូលនៅ 15/11/2026',
@@ -238,7 +242,7 @@ const rooms = ref<RoomItem[]>([
     price: 270,
     status: 'Occupied',
     statusLabelKh: 'ជួលរួច',
-    imageUrl: 'https://images.unsplash.com/photo-1540518614846-7ede433c4ef4?auto=format&fit=crop&w=600&q=80',
+    icon: 'Home',
     tenantName: 'អ៊ុំ សារ៉ាត (Oum Sarath)',
     tenantPhone: '070 556 677',
     contractEndDate: '15/10/2026',
@@ -254,6 +258,7 @@ const rooms = ref<RoomItem[]>([
     price: 340,
     status: 'Occupied',
     statusLabelKh: 'ជួលរួច',
+    icon: 'Bed',
     tenantName: 'ហេង ធីតា (Heng Thida)',
     tenantPhone: '012 345 678',
     contractEndDate: '30/09/2026',
@@ -269,6 +274,7 @@ const rooms = ref<RoomItem[]>([
     price: 460,
     status: 'Available',
     statusLabelKh: 'ទំនេរ',
+    icon: 'BedDouble',
     electricityReading: 610,
     waterReading: 140
   },
@@ -281,7 +287,7 @@ const rooms = ref<RoomItem[]>([
     price: 600,
     status: 'Occupied',
     statusLabelKh: 'ជួលរួច',
-    imageUrl: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=600&q=80',
+    icon: 'Crown',
     tenantName: 'លោក John Miller',
     tenantPhone: '081 223 344',
     contractEndDate: '31/01/2027',
@@ -468,7 +474,7 @@ function openEditRoomModal(room: RoomItem) {
     areaM2: room.areaM2,
     price: room.price,
     status: room.status,
-    imageUrl: room.imageUrl
+    icon: room.icon
   }
   isRoomDialogOpen.value = true
 }
@@ -486,7 +492,7 @@ function handleSaveRoom(payload: { data: RoomFormData; isEdit: boolean }) {
         updated.type = data.type
         updated.areaM2 = Number(data.areaM2)
         updated.price = Number(data.price)
-        updated.imageUrl = data.imageUrl || undefined
+        updated.icon = data.icon || 'DoorOpen'
         if (data.status) {
           updated.status = data.status
           updated.statusLabelKh = data.status === 'Available' ? 'ទំនេរ' :
@@ -506,7 +512,7 @@ function handleSaveRoom(payload: { data: RoomFormData; isEdit: boolean }) {
       areaM2: Number(data.areaM2) || 30,
       price: Number(data.price) || 200,
       status: data.status || 'Available',
-      imageUrl: data.imageUrl || undefined,
+      icon: data.icon || 'DoorOpen',
       statusLabelKh: data.status === 'Occupied' ? 'ជួលរួច' :
         data.status === 'Reserved' ? 'កក់ទុក' :
           data.status === 'Overdue' ? 'ហួសកំណត់' :

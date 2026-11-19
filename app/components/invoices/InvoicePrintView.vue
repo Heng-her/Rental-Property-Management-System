@@ -3,10 +3,44 @@ import { computed } from 'vue'
 import type { Invoice } from '~/types/invoice'
 import Badge from '~/components/ui/badge/Badge.vue'
 import AppLogo from '~/components/ui/AppLogo.vue'
+import {
+  type InvoiceThemeId,
+  type InvoiceTheme,
+  getInvoiceTheme
+} from './invoiceThemes'
 
-const props = defineProps<{
-  invoice: Invoice
-}>()
+const props = withDefaults(
+  defineProps<{
+    invoice: Invoice
+    theme?: InvoiceThemeId | InvoiceTheme
+  }>(),
+  {
+    theme: 'indigo'
+  }
+)
+
+const currentTheme = computed<InvoiceTheme>(() => {
+  if (typeof props.theme === 'object' && props.theme !== null) {
+    return props.theme
+  }
+  return getInvoiceTheme(props.theme)
+})
+
+const isPaid = computed(() => {
+  return props.invoice.status === 'Paid' || (props.invoice.paidAmount > 0 && props.invoice.outstandingAmount <= 0)
+})
+
+const isVoid = computed(() => {
+  return props.invoice.status === 'Void'
+})
+
+const paidDate = computed(() => {
+  if (props.invoice.payments && props.invoice.payments.length > 0) {
+    const lastPayment = props.invoice.payments[props.invoice.payments.length - 1]
+    if (lastPayment && lastPayment.paymentDate) return lastPayment.paymentDate
+  }
+  return props.invoice.updatedAt || props.invoice.issueDate
+})
 
 const statusVariant = computed(() => {
   switch (props.invoice.status) {
@@ -17,7 +51,7 @@ const statusVariant = computed(() => {
     case 'Overdue':
       return 'destructive'
     case 'Void':
-      return 'secondary'
+      return 'destructive'
     default:
       return 'outline'
   }
@@ -47,9 +81,32 @@ function formatCurrency(val?: number): string {
 </script>
 
 <template>
-  <div class="printable-invoice bg-white text-slate-800 rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-8 md:p-10 max-w-4xl mx-auto print:border-none print:shadow-none print:p-0 print:max-w-none">
+  <div
+    class="printable-invoice relative overflow-hidden bg-white text-slate-800 rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-8 md:p-10 max-w-4xl mx-auto print:border-none print:shadow-none print:p-0 print:max-w-none print:rounded-none">
+    
+    <!-- Top Decorative Gradient Accent Bar (Color matches selected theme) -->
+    <div
+      :class="[
+        'h-2 sm:h-2.5 w-full -mt-4 sm:-mt-8 md:-mt-10 -mx-4 sm:-mx-8 md:-mx-10 mb-4 sm:mb-6 transition-colors print:h-1.5 print:mt-0 print:mx-0 print:mb-4',
+        currentTheme.topBarGradient
+      ]"
+    />
+
+    <!-- Watermark Stamp for Rejected / Void Invoice (អក្សរធំ, ពណ៌ក្រហម, គ្មាន BG) -->
+    <div
+      v-if="isVoid"
+      class="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden z-10 opacity-15 select-none print:opacity-20"
+    >
+      <span
+        class="text-6xl sm:text-8xl md:text-9xl font-black text-red-600 -rotate-12 border-8 border-red-600 p-4 sm:p-8 rounded-3xl tracking-widest uppercase"
+      >
+        REJECTED
+      </span>
+    </div>
+
     <!-- Top Header: Brand & Invoice Meta -->
-    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 sm:gap-6 pb-5 sm:pb-6 border-b border-slate-200 print:pb-4">
+    <div
+      class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 sm:gap-6 pb-5 sm:pb-6 border-b border-slate-200/80 print:pb-4">
       <!-- Business Info -->
       <div class="space-y-1.5 sm:space-y-2">
         <div class="flex items-center gap-2.5">
@@ -71,7 +128,7 @@ function formatCurrency(val?: number): string {
           </h1>
         </div>
         <div class="space-y-1 text-xs">
-          <p class="font-mono font-bold text-sm text-indigo-700 sm:text-base">
+          <p :class="['font-mono font-bold text-sm sm:text-base tracking-wide', currentTheme.accentText]">
             #{{ invoice.invoiceNumber }}
           </p>
           <p class="text-slate-500">
@@ -89,8 +146,14 @@ function formatCurrency(val?: number): string {
       </div>
     </div>
 
-    <!-- Client / Tenant & Room Information -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 py-4 sm:py-6 border-b border-slate-100 bg-slate-50/50 -mx-4 sm:-mx-8 md:-mx-10 px-4 sm:px-8 md:px-10 print:bg-transparent print:mx-0 print:px-0 print:py-4">
+    <!-- Client / Tenant & Room Information (Light Card with Opacity 50% => 60%) -->
+    <div
+      :class="[
+        'grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 p-4 sm:p-5 my-4 sm:my-5 rounded-xl border transition-colors print:py-3 print:px-4',
+        currentTheme.infoCardBg,
+        currentTheme.infoCardBorder
+      ]"
+    >
       <div>
         <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
           ចេញជូនអតិថិជន (Billed To):
@@ -108,7 +171,7 @@ function formatCurrency(val?: number): string {
         <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
           ព័ត៌មានបន្ទប់ និងការជួល (Rental Unit):
         </span>
-        <h4 class="text-base font-bold text-indigo-700 mt-1">
+        <h4 :class="['text-base font-bold mt-1', currentTheme.accentText]">
           បន្ទប់ {{ invoice.roomNumber }}
           <span v-if="invoice.floorNumber" class="text-xs text-slate-500 font-normal">
             (ជាន់ទី {{ invoice.floorNumber }})
@@ -118,7 +181,12 @@ function formatCurrency(val?: number): string {
           <p>អចលនទ្រព្យ៖ <span class="font-semibold text-slate-800">{{ invoice.propertyName }}</span></p>
           <p>
             វដ្តវិក្កយបត្រ៖
-            <span class="font-mono font-bold text-slate-800 bg-white border border-slate-200 px-2 py-0.5 rounded print:border-none">
+            <span
+              :class="[
+                'font-mono font-bold px-2 py-0.5 rounded border border-slate-200/60 print:border-none',
+                currentTheme.billingPeriodBg
+              ]"
+            >
               {{ invoice.billingPeriod }}
             </span>
           </p>
@@ -127,40 +195,109 @@ function formatCurrency(val?: number): string {
     </div>
 
     <!-- Line Items Table (with Horizontal scroll protection on mobile) -->
-    <div class="py-4 sm:py-6 print:py-3">
+    <div class="py-2 sm:py-4 print:py-2">
       <div class="overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0">
-        <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[480px]">
+        <table
+          :class="[
+            'w-full text-left border-collapse text-xs sm:text-sm min-w-[480px]',
+            currentTheme.tableBorderGrid ? 'border border-slate-200/90 rounded-lg overflow-hidden' : ''
+          ]"
+        >
           <thead>
-            <tr class="border-b-2 border-slate-200 text-slate-500 font-semibold uppercase text-[11px] tracking-wider">
-              <th class="py-2.5 sm:py-3 px-2 text-center w-10 sm:w-12">ល.រ</th>
-              <th class="py-2.5 sm:py-3 px-3">បរិយាយ (Description)</th>
-              <th class="py-2.5 sm:py-3 px-3 text-center">បរិមាណ (Qty)</th>
-              <th class="py-2.5 sm:py-3 px-3 text-right">តម្លៃឯកតា (Rate)</th>
-              <th class="py-2.5 sm:py-3 px-3 text-right">ទឹកប្រាក់ (Amount)</th>
+            <tr
+              :class="[
+                'border-b-2 text-[11px] font-bold uppercase tracking-wider transition-colors',
+                currentTheme.tableHeaderBg,
+                currentTheme.tableHeaderBorder,
+                currentTheme.tableHeaderText
+              ]"
+            >
+              <th
+                :class="[
+                  'py-2.5 sm:py-3 px-3 text-center w-10 sm:w-12',
+                  currentTheme.tableBorderGrid ? 'border-r border-slate-200/90' : ''
+                ]"
+              >
+                ល.រ
+              </th>
+              <th
+                :class="[
+                  'py-2.5 sm:py-3 px-3',
+                  currentTheme.tableBorderGrid ? 'border-r border-slate-200/90' : ''
+                ]"
+              >
+                បរិយាយ (Description)
+              </th>
+              <th
+                :class="[
+                  'py-2.5 sm:py-3 px-3 text-center',
+                  currentTheme.tableBorderGrid ? 'border-r border-slate-200/90' : ''
+                ]"
+              >
+                បរិមាណ (Qty)
+              </th>
+              <th
+                :class="[
+                  'py-2.5 sm:py-3 px-3 text-right',
+                  currentTheme.tableBorderGrid ? 'border-r border-slate-200/90' : ''
+                ]"
+              >
+                តម្លៃឯកតា (Rate)
+              </th>
+              <th class="py-2.5 sm:py-3 px-3 text-right">
+                ទឹកប្រាក់ (Amount)
+              </th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100">
+          <tbody
+            :class="[
+              currentTheme.tableBorderGrid ? 'divide-y divide-slate-200/80' : 'divide-y divide-slate-100'
+            ]"
+          >
             <tr
               v-for="(item, idx) in invoice.items"
               :key="item.id"
-              class="hover:bg-slate-50/60 transition-colors print:hover:bg-transparent"
+              :class="[
+                'transition-colors print:hover:bg-transparent',
+                currentTheme.tableRowHover
+              ]"
             >
-              <td class="py-3 px-2 text-center text-slate-400 font-mono">
+              <td
+                :class="[
+                  'py-3 px-3 text-center text-slate-400 font-mono',
+                  currentTheme.tableBorderGrid ? 'border-r border-slate-200/80' : ''
+                ]"
+              >
                 {{ idx + 1 }}
               </td>
-              <td class="py-3 px-3">
+              <td
+                :class="[
+                  'py-3 px-3',
+                  currentTheme.tableBorderGrid ? 'border-r border-slate-200/80' : ''
+                ]"
+              >
                 <div class="font-semibold text-slate-800">{{ item.description }}</div>
                 <div
                   v-if="item.prevReading !== undefined && item.currentReading !== undefined"
-                  class="text-[11px] text-slate-400 font-mono mt-0.5"
+                  class="text-[11px] text-slate-500 font-mono mt-0.5"
                 >
                   លេខកុងទ័រ៖ {{ item.prevReading }} ➔ {{ item.currentReading }} (ប្រើប្រាស់៖ {{ (item.currentReading - item.prevReading).toFixed(1) }} {{ item.unitName }})
                 </div>
               </td>
-              <td class="py-3 px-3 text-center font-mono font-medium text-slate-700 whitespace-nowrap">
+              <td
+                :class="[
+                  'py-3 px-3 text-center font-mono font-medium text-slate-700 whitespace-nowrap',
+                  currentTheme.tableBorderGrid ? 'border-r border-slate-200/80' : ''
+                ]"
+              >
                 {{ item.quantity }} {{ item.unitName || '' }}
               </td>
-              <td class="py-3 px-3 text-right font-mono text-slate-600 whitespace-nowrap">
+              <td
+                :class="[
+                  'py-3 px-3 text-right font-mono text-slate-600 whitespace-nowrap',
+                  currentTheme.tableBorderGrid ? 'border-r border-slate-200/80' : ''
+                ]"
+              >
                 {{ formatCurrency(item.unitPrice) }}
               </td>
               <td class="py-3 px-3 text-right font-mono font-bold text-slate-900 whitespace-nowrap">
@@ -172,7 +309,7 @@ function formatCurrency(val?: number): string {
       </div>
 
       <!-- Financial Calculation Summary (Totals first on mobile, Bank info below) -->
-      <div class="flex flex-col sm:flex-row justify-between items-start gap-6 pt-6 border-t border-slate-200 mt-2">
+      <div class="flex flex-col sm:flex-row justify-between items-start gap-6 pt-6 border-t border-slate-200/80 mt-2">
         <!-- Totals breakdown (order-1 on mobile, order-2 on desktop) -->
         <div class="w-full sm:w-5/12 order-1 sm:order-2 space-y-2.5 text-xs sm:text-sm">
           <div class="flex justify-between py-1 text-slate-600">
@@ -190,9 +327,22 @@ function formatCurrency(val?: number): string {
             <span class="font-mono font-semibold">{{ formatCurrency(invoice.taxAmount) }}</span>
           </div>
 
-          <div class="flex justify-between items-center py-2.5 sm:py-3 px-3.5 bg-indigo-50/80 rounded-xl border border-indigo-100 text-sm sm:text-base font-bold text-indigo-950 print:bg-slate-100 print:border-slate-300">
+          <!-- Total Due Highlight Box (Light Opacity 50% => 60%) -->
+          <div
+            :class="[
+              'flex justify-between items-center py-2.5 sm:py-3 px-3.5 rounded-xl border text-sm sm:text-base font-bold transition-colors print:bg-slate-100 print:border-slate-300',
+              currentTheme.totalBoxBg,
+              currentTheme.totalBoxBorder,
+              currentTheme.totalBoxText
+            ]"
+          >
             <span>សរុបត្រូវបង់ (Total Due):</span>
-            <span class="text-base sm:text-lg font-mono font-extrabold text-indigo-700 print:text-slate-900">
+            <span
+              :class="[
+                'text-base sm:text-lg font-mono font-extrabold print:text-slate-900',
+                currentTheme.totalBoxAmount
+              ]"
+            >
               {{ formatCurrency(invoice.totalAmount) }}
             </span>
           </div>
@@ -210,46 +360,170 @@ function formatCurrency(val?: number): string {
           </div>
         </div>
 
-        <!-- Payment & Bank Info (order-2 on mobile, order-1 on desktop) -->
+        <!-- Payment & Bank Info (order-2 on mobile, order-1 on desktop) - Light Opacity 50% => 60% -->
         <div class="w-full sm:w-1/2 order-2 sm:order-1 space-y-3">
-          <div class="p-3.5 sm:p-4 rounded-xl border border-slate-200/90 bg-slate-50/70 text-xs space-y-2 print:border-slate-300">
+          <div
+            :class="[
+              'p-3.5 sm:p-4 rounded-xl border text-xs space-y-2 transition-colors print:border-slate-300',
+              currentTheme.bankCardBg,
+              currentTheme.bankCardBorder
+            ]"
+          >
             <div class="flex items-center justify-between">
               <span class="font-bold text-slate-800 uppercase tracking-wide text-[11px]">
                 ព័ត៌មានគណនីទូទាត់ (Payment Information)
               </span>
-              <span class="text-[10px] bg-indigo-50 text-indigo-700 font-bold px-2 py-0.5 rounded">
+              <span
+                :class="[
+                  'text-[10px] font-bold px-2 py-0.5 rounded',
+                  currentTheme.bankBadgeBg,
+                  currentTheme.bankBadgeText
+                ]"
+              >
                 KHQR Supported
               </span>
             </div>
             <div class="space-y-1 font-mono text-slate-700">
-              <p><span class="text-slate-500">ធនាគារ (Bank):</span> <strong class="text-slate-900">{{ invoice.bankInfo?.bankName || 'ABA Bank' }}</strong></p>
-              <p><span class="text-slate-500">ឈ្មោះគណនី (Name):</span> <strong class="text-slate-900">{{ invoice.bankInfo?.accountName || 'SMARTRENT CO., LTD' }}</strong></p>
-              <p><span class="text-slate-500">លេខគណនី (A/C No):</span> <strong class="text-indigo-700 text-sm">{{ invoice.bankInfo?.accountNumber || '001 888 999 (USD)' }}</strong></p>
+              <p><span class="text-slate-500">ធនាគារ (Bank):</span> <strong class="text-slate-900">{{
+                invoice.bankInfo?.bankName || 'ABA Bank' }}</strong></p>
+              <p><span class="text-slate-500">ឈ្មោះគណនី (Name):</span> <strong class="text-slate-900">{{
+                invoice.bankInfo?.accountName || 'SMARTRENT CO., LTD' }}</strong></p>
+              <p><span class="text-slate-500">លេខគណនី (A/C No):</span> <strong :class="['text-sm font-bold', currentTheme.accentText]">{{
+                invoice.bankInfo?.accountNumber || '001 888 999 (USD)' }}</strong></p>
             </div>
             <p class="text-[11px] text-slate-500 italic pt-1">
               * សូមបញ្ជាក់លេខវិក្កយបត្រ <strong>#{{ invoice.invoiceNumber }}</strong> ក្នុងចំណាំផ្ទេរប្រាក់ (Remarks)។
             </p>
           </div>
 
-          <div v-if="invoice.note" class="text-xs text-slate-500 p-3 bg-amber-50/60 rounded-xl border border-amber-200/60">
+          <div
+            v-if="invoice.note"
+            class="text-xs text-slate-600 p-3 bg-amber-50/60 rounded-xl border border-amber-200/60"
+          >
             <span class="font-bold text-amber-800">កំណត់ចំណាំ៖</span> {{ invoice.note }}
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Signatures and Stamp Section -->
-    <div class="grid grid-cols-2 gap-4 sm:gap-8 pt-8 sm:pt-12 pb-4 sm:pb-6 border-t border-slate-200 text-xs text-center print:pt-8 print:pb-4">
-      <div>
-        <p class="font-semibold text-slate-700 text-[11px] sm:text-xs">ហត្ថលេខាអ្នករៀបចំ (Prepared By)</p>
-        <div class="mt-12 sm:mt-16 border-b border-dashed border-slate-400 w-4/5 sm:w-3/4 mx-auto" />
-        <p class="text-[10px] sm:text-[11px] text-slate-400 mt-1">កាលបរិច្ឆេទ / Date</p>
+    <!-- Signatures and Payment Confirmation Section -->
+    <div
+      class="pt-6 sm:pt-8 pb-3 border-t border-slate-200 text-xs text-center print:pt-5 print:pb-2">
+      <!-- 1. When Paid: Classic Red Stamp (អក្សរធំ, ពណ៌ក្រហម, គ្មាន BG / No Background Color) -->
+      <div v-if="isPaid" class="space-y-4">
+        <div class="grid grid-cols-2 gap-4 sm:gap-8">
+          <!-- Received By Column (អ្នកទទួលប្រាក់) -->
+          <div class="flex flex-col items-center">
+            <p class="font-semibold text-slate-700 text-[11px] sm:text-xs">អ្នកទទួលប្រាក់ (Received By)</p>
+            <div
+              class="mt-3 sm:mt-4 py-2 px-3 sm:px-4 rounded-xl border-2 border-dashed border-red-600 bg-transparent text-red-600 w-4/5 sm:w-3/4 flex flex-col items-center justify-center">
+              <span class="font-black text-sm sm:text-base tracking-widest uppercase text-red-600">
+                បានទទួលប្រាក់ (RECEIVED)
+              </span>
+              <span class="text-[11px] font-mono font-bold text-red-600 mt-0.5">
+                {{ paidDate }}
+              </span>
+            </div>
+            <p class="text-[10px] sm:text-[11px] text-slate-400 mt-1.5">កាលបរិច្ឆេទ / Date</p>
+          </div>
+
+          <!-- Customer Signature Column -->
+          <div class="flex flex-col items-center">
+            <p class="font-semibold text-slate-700 text-[11px] sm:text-xs">អតិថិជន (Customer)</p>
+            <div
+              class="mt-3 sm:mt-4 py-2 px-3 sm:px-4 rounded-xl border-2 border-dashed border-red-600 bg-transparent text-red-600 w-4/5 sm:w-3/4 flex flex-col items-center justify-center">
+              <span class="font-black text-sm sm:text-base tracking-widest uppercase text-red-600">
+                បានបង់រួច (PAID)
+              </span>
+              <span class="text-[11px] font-mono font-bold text-red-600 mt-0.5">
+                {{ paidDate }}
+              </span>
+            </div>
+            <p class="text-[10px] sm:text-[11px] text-slate-400 mt-1.5">កាលបរិច្ឆេទ / Date</p>
+          </div>
+        </div>
+
+        <!-- Paid Note -->
+        <div class="text-center pt-1 text-slate-500">
+          <p class="text-[10px] sm:text-[11px] text-slate-600 italic">
+            * កំណត់ចំណាំ (Note)៖ វិក្កយបត្រនេះបានទូទាត់រួចរាល់តាមរយៈប្រព័ន្ធកុំព្យូទ័រ/ធនាគារ មិនតម្រូវឱ្យមានហត្ថលេខា ឬត្រាឡើយ។
+          </p>
+          <p class="text-[9px] sm:text-[10px] text-slate-400 italic mt-0.5">
+            (This invoice has been settled via electronic transaction. No physical signature or official stamp is required.)
+          </p>
+        </div>
       </div>
 
-      <div>
-        <p class="font-semibold text-slate-700 text-[11px] sm:text-xs">ហត្ថលេខាអតិថិជន (Customer Signature)</p>
-        <div class="mt-12 sm:mt-16 border-b border-dashed border-slate-400 w-4/5 sm:w-3/4 mx-auto" />
-        <p class="text-[10px] sm:text-[11px] text-slate-400 mt-1">កាលបរិច្ឆេទ / Date</p>
+      <!-- 2. When Void / Rejected: Red Stamp (អក្សរធំ, ពណ៌ក្រហម, គ្មាន BG) -->
+      <div v-else-if="isVoid" class="space-y-4">
+        <div class="grid grid-cols-2 gap-4 sm:gap-8">
+          <!-- Prepared By Column -->
+          <div class="flex flex-col items-center">
+            <p class="font-semibold text-slate-700 text-[11px] sm:text-xs">អ្នករៀបចំ (Prepared By)</p>
+            <div
+              class="mt-3 sm:mt-4 py-2 px-3 sm:px-4 rounded-xl border-2 border-dashed border-red-600 bg-transparent text-red-600 w-4/5 sm:w-3/4 flex flex-col items-center justify-center">
+              <span class="font-black text-sm sm:text-base tracking-widest uppercase text-red-600">
+                បដិសេធ (REJECTED)
+              </span>
+              <span class="text-[11px] font-mono font-bold text-red-600 mt-0.5">
+                {{ paidDate }}
+              </span>
+            </div>
+            <p class="text-[10px] sm:text-[11px] text-slate-400 mt-1.5">កាលបរិច្ឆេទ / Date</p>
+          </div>
+
+          <!-- Customer Signature Column -->
+          <div class="flex flex-col items-center">
+            <p class="font-semibold text-slate-700 text-[11px] sm:text-xs">អតិថិជន (Customer)</p>
+            <div
+              class="mt-3 sm:mt-4 py-2 px-3 sm:px-4 rounded-xl border-2 border-dashed border-red-600 bg-transparent text-red-600 w-4/5 sm:w-3/4 flex flex-col items-center justify-center">
+              <span class="font-black text-sm sm:text-base tracking-widest uppercase text-red-600">
+                បដិសេធ (REJECTED)
+              </span>
+              <span class="text-[11px] font-mono font-bold text-red-600 mt-0.5">
+                {{ paidDate }}
+              </span>
+            </div>
+            <p class="text-[10px] sm:text-[11px] text-slate-400 mt-1.5">កាលបរិច្ឆេទ / Date</p>
+          </div>
+        </div>
+
+        <!-- Void / Rejected Note -->
+        <div class="text-center pt-1 text-slate-500">
+          <p class="text-[10px] sm:text-[11px] text-red-600 font-semibold italic">
+            * កំណត់ចំណាំ (Note)៖ វិក្កយបត្រនេះត្រូវបានបដិសេធ ឬទុកជាមោឃៈ (Void/Rejected) មិនមានសុពលភាពឡើយ។
+          </p>
+          <p class="text-[9px] sm:text-[10px] text-slate-400 italic mt-0.5">
+            (This invoice is void and cancelled. Not valid for payment.)
+          </p>
+        </div>
+      </div>
+
+      <!-- 3. When Unpaid / Issued: Display Standard Lines + Payment Advice Note -->
+      <div v-else class="space-y-4">
+        <div class="grid grid-cols-2 gap-4 sm:gap-8">
+          <div>
+            <p class="font-semibold text-slate-700 text-[11px] sm:text-xs">ហត្ថលេខាអ្នករៀបចំ (Prepared By)</p>
+            <div class="mt-12 sm:mt-16 border-b border-dashed border-slate-400 w-4/5 sm:w-3/4 mx-auto" />
+            <p class="text-[10px] sm:text-[11px] text-slate-400 mt-1">កាលបរិច្ឆេទ / Date</p>
+          </div>
+
+          <div>
+            <p class="font-semibold text-slate-700 text-[11px] sm:text-xs">ហត្ថលេខាអតិថិជន (Customer Signature)</p>
+            <div class="mt-12 sm:mt-16 border-b border-dashed border-slate-400 w-4/5 sm:w-3/4 mx-auto" />
+            <p class="text-[10px] sm:text-[11px] text-slate-400 mt-1">កាលបរិច្ឆេទ / Date</p>
+          </div>
+        </div>
+
+        <!-- Unpaid Note -->
+        <div class="text-center pt-1 text-slate-400">
+          <p class="text-[10px] sm:text-[11px] text-slate-500 italic">
+            * វិក្កយបត្រនេះត្រូវបានបង្កើតឡើងដោយប្រព័ន្ធកុំព្យូទ័រ មិនតម្រូវឱ្យមានហត្ថលេខាឡើយ (ករណីទូទាត់តាម KHQR/ធនាគារ បង្កាន់ដៃផ្ទេរប្រាក់មានសុពលភាពជាផ្លូវការ)។
+          </p>
+          <p class="text-[9px] sm:text-[10px] text-slate-400 italic mt-0.5">
+            (This is a computer-generated invoice. For KHQR or bank transfers, the transaction slip serves as official proof.)
+          </p>
+        </div>
       </div>
     </div>
 
@@ -263,6 +537,8 @@ function formatCurrency(val?: number): string {
 <style scoped>
 @media print {
   .printable-invoice {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
     box-shadow: none !important;
     border: none !important;
     border-radius: 0 !important;

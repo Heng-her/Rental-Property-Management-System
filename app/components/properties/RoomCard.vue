@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import {
-  BedDouble,
   Layers,
   Maximize2,
   Phone,
@@ -30,6 +29,7 @@ import {
   DropdownMenuSeparator
 } from '~/components/ui/dropdown-menu'
 import type { RoomItem } from './RoomList.vue'
+import { getRoomIcon } from './roomIcons'
 
 const props = defineProps<{
   room: RoomItem
@@ -41,8 +41,6 @@ const emit = defineEmits<{
   (e: 'delete', room: RoomItem): void
   (e: 'copied', message: string): void
 }>()
-
-const imageError = ref(false)
 
 /**
  * Status colors aligned with strict design requirements:
@@ -106,34 +104,25 @@ function handleCopy() {
 <template>
   <div
     class="group flex flex-col h-full rounded-2xl border border-slate-200/90 bg-white hover:border-emerald-500/40 hover:shadow-md transition-all duration-300 overflow-hidden">
-    <!-- 1. Top 16:9 Thumbnail Image / Graceful Placeholder -->
-    <div class="relative aspect-video w-full overflow-hidden bg-slate-100 select-none">
-      <!-- Real Image if available -->
-      <img v-if="room.imageUrl && !imageError" :src="room.imageUrl" :alt="'បន្ទប់ ' + room.roomNumber" loading="lazy"
-        class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-        @error="imageError = true" />
+    <!-- 1. Top Modern Icon Header (No Image) -->
+    <div
+      class="relative h-28 sm:h-32 w-full overflow-hidden bg-gradient-to-br from-slate-50 via-emerald-50/20 to-slate-100/90 select-none flex items-center justify-center border-b border-slate-100">
+      <!-- Subtle blueprint grid texture -->
+      <div
+        class="absolute inset-0 opacity-[0.05] bg-[radial-gradient(#0f172a_1px,transparent_1px)] [background-size:12px_12px]" />
 
-      <!-- Graceful Architectural Placeholder when no image exists or error occurs -->
-      <div v-else
-        class="h-full w-full bg-gradient-to-br from-slate-50 via-slate-100 to-slate-200/80 flex flex-col items-center justify-center relative p-3">
-        <!-- Subtle blueprint grid texture -->
-        <div
-          class="absolute inset-0 opacity-[0.06] bg-[radial-gradient(#0f172a_1px,transparent_1px)] [background-size:12px_12px]" />
+      <!-- Subtle ambient glowing accent -->
+      <div
+        class="absolute -top-10 -right-10 w-28 h-28 rounded-full bg-emerald-500/10 blur-2xl pointer-events-none" />
 
-        <!-- Centered badge icon -->
-        <div
-          class="relative z-0 h-32 w-32 rounded-xl bg-white/90 shadow-2xs border border-slate-200/80 flex items-center justify-center text-slate-400 group-hover:text-emerald-600 transition-colors">
-          <BedDouble v-if="room.type.toLowerCase().includes('bed')" class="h-24 w-24" />
-          <DoorOpen v-else class="h-24 w-24" />
-        </div>
-
-        <span class="relative z-0 mt-1 text-[11px] font-semibold text-slate-500">
-          {{ room.type }} • {{ room.areaM2 }}m²
-        </span>
+      <!-- Centered Room Icon Emblem -->
+      <div
+        class="relative z-0 h-13 w-13 sm:h-14 sm:w-14 rounded-2xl bg-white shadow-2xs border border-slate-200/90 flex items-center justify-center text-emerald-600 group-hover:scale-110 group-hover:border-emerald-400 group-hover:text-emerald-700 group-hover:shadow-md transition-all duration-300">
+        <component :is="getRoomIcon(room.icon, room.type)" class="h-6 w-6 sm:h-7 sm:w-7" />
       </div>
 
       <!-- Top Overlay: Floor Indicator (Top Left) -->
-      <div class="absolute top-2 left-2 z-10">
+      <div class="absolute top-2.5 left-2.5 z-10">
         <span
           class="inline-flex items-center gap-1 rounded-md bg-slate-900/75 backdrop-blur-xs px-2 py-0.5 text-[10px] font-semibold text-white shadow-xs">
           <Layers class="h-2.5 w-2.5 text-slate-300" />
@@ -142,7 +131,7 @@ function handleCopy() {
       </div>
 
       <!-- Top Overlay: Status Badge (Top Right) -->
-      <div class="absolute top-2 right-2 z-10">
+      <div class="absolute top-2.5 right-2.5 z-10">
         <Badge :class="statusConfig.badgeClass" class="px-2 py-0.5 font-semibold text-[11px] gap-1 shadow-xs">
           <span :class="['h-1.5 w-1.5 rounded-full shrink-0', statusConfig.dotClass]" />
           <span>{{ statusConfig.label }}</span>
@@ -213,11 +202,25 @@ function handleCopy() {
           </div>
         </div>
 
-        <!-- Vacant / No Tenant State (Compact consistent height) -->
+        <!-- Vacant / No Tenant State (Compact consistent height with distinct recognizable bg color) -->
         <div v-else
-          class="rounded-xl border border-dashed border-slate-200 bg-slate-50/40 p-2 flex items-center justify-center gap-1.5 text-xs text-slate-500 font-medium min-h-[48px]">
-          <DoorOpen class="h-3.5 w-3.5 text-slate-400 shrink-0" />
-          <span>គ្មានអ្នកជួលបច្ចុប្បន្ន (រួចរាល់សម្រាប់ជួល)</span>
+          :class="[
+            'rounded-xl border p-2 flex items-center justify-center gap-1.5 text-xs font-semibold min-h-[48px] transition-colors',
+            room.status === 'Maintenance'
+              ? 'border-amber-200/90 bg-amber-50/90 text-amber-800'
+              : room.status === 'Reserved'
+                ? 'border-purple-200/90 bg-purple-50/90 text-purple-800'
+                : 'border-blue-200/90 bg-blue-50/90 text-blue-700 shadow-2xs'
+          ]">
+          <span :class="[
+            'h-1.5 w-1.5 rounded-full shrink-0',
+            room.status === 'Maintenance' ? 'bg-amber-500' : room.status === 'Reserved' ? 'bg-purple-500' : 'bg-blue-500'
+          ]" />
+          <DoorOpen :class="[
+            'h-3.5 w-3.5 shrink-0',
+            room.status === 'Maintenance' ? 'text-amber-600' : room.status === 'Reserved' ? 'text-purple-600' : 'text-blue-600'
+          ]" />
+          <span>{{ room.status === 'Maintenance' ? 'កំពុងជួសជុល (មិនទាន់រួចរាល់សម្រាប់ជួល)' : 'គ្មានអ្នកជួលបច្ចុប្បន្ន (រួចរាល់សម្រាប់ជួល)' }}</span>
         </div>
       </div>
 

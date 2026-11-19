@@ -12,6 +12,8 @@ import Badge from '~/components/ui/badge/Badge.vue'
 import AppAvatar from '~/components/ui/AppAvatar.vue'
 import AppIcon from '~/components/ui/AppIcon.vue'
 import RoomCard from '~/components/properties/RoomCard.vue'
+import { getRoomIcon } from './roomIcons'
+import { getTelegramUrl } from '~/utils/telegram'
 import {
   Table,
   TableHeader,
@@ -31,7 +33,7 @@ export interface RoomItem {
   price: number
   status: 'Available' | 'Occupied' | 'Reserved' | 'Maintenance' | 'Overdue'
   statusLabelKh: string
-  imageUrl?: string
+  icon?: string
   tenantName?: string
   tenantPhone?: string
   tenantTelegram?: string
@@ -97,24 +99,6 @@ function getStatusConfig(status: string, fallbackLabel?: string) {
       }
   }
 }
-
-function getTelegramUrl(phoneOrUsername?: string) {
-  if (!phoneOrUsername) return '#'
-  const clean = phoneOrUsername.trim().replace(/\s+/g, '')
-  if (clean.startsWith('@')) {
-    return `https://t.me/${clean.substring(1)}`
-  }
-  if (clean.startsWith('http://') || clean.startsWith('https://')) {
-    return clean
-  }
-  let phone = clean.replace(/[^0-9+]/g, '')
-  if (phone.startsWith('0')) {
-    phone = '+855' + phone.substring(1)
-  } else if (!phone.startsWith('+') && phone.length >= 8) {
-    phone = '+' + phone
-  }
-  return `https://t.me/${phone}`
-}
 </script>
 
 <template>
@@ -167,16 +151,8 @@ function getTelegramUrl(phoneOrUsername?: string) {
             <TableRow v-for="room in rooms" :key="room.id" class="hover:bg-slate-50/80 transition">
               <TableCell class="text-sm font-bold text-slate-900">
                 <div class="flex items-center gap-2.5">
-                  <div class="h-8 w-11 rounded-lg overflow-hidden bg-slate-100 shrink-0 border border-slate-200/80">
-                    <img
-                      v-if="room.imageUrl"
-                      :src="room.imageUrl"
-                      :alt="room.roomNumber"
-                      class="h-full w-full object-cover"
-                    />
-                    <div v-else class="h-full w-full flex items-center justify-center text-slate-400 bg-slate-100">
-                      <DoorOpen class="h-4 w-4" />
-                    </div>
+                  <div class="h-8 w-8 rounded-lg bg-emerald-50 border border-emerald-100/90 flex items-center justify-center text-emerald-600 shrink-0 shadow-2xs">
+                    <component :is="getRoomIcon(room.icon, room.type)" class="h-4 w-4" />
                   </div>
                   <NuxtLink :to="`/properties/${propertyId}/${room.id}`" class="hover:text-emerald-600 transition">
                     {{ room.roomNumber }}

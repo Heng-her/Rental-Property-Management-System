@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import AppIcon from '~/components/ui/AppIcon.vue'
 import { cn } from '~/lib/utils'
+import { formatTelegramUrl } from '~/utils/telegram'
 
 export interface TelegramButtonProps {
   telegram?: string
@@ -17,26 +18,6 @@ const props = withDefaults(defineProps<TelegramButtonProps>(), {
   showLabel: true,
   label: 'Telegram'
 })
-
-function formatTelegramUrl(input?: string): string | null {
-  if (!input) return null
-  const clean = input.trim().replace(/\s+/g, '')
-  if (!clean) return null
-
-  if (clean.startsWith('http://') || clean.startsWith('https://')) {
-    return clean
-  }
-  if (clean.startsWith('@')) {
-    return `https://t.me/${clean.substring(1)}`
-  }
-  let phone = clean.replace(/[^0-9+]/g, '')
-  if (phone.startsWith('0')) {
-    phone = '+855' + phone.substring(1)
-  } else if (!phone.startsWith('+') && phone.length >= 8) {
-    phone = '+' + phone
-  }
-  return `https://t.me/${phone}`
-}
 
 const telegramTarget = computed(() => props.phone || props.telegram)
 const telegramUrl = computed(() => formatTelegramUrl(telegramTarget.value))

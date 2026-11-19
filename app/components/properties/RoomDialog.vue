@@ -11,12 +11,7 @@ import {
 import Button from '~/components/ui/button/Button.vue'
 import AppSelect from '~/components/ui/AppSelect.vue'
 import Input from '~/components/ui/input/Input.vue'
-import {
-  Image as ImageIcon,
-  UploadCloud,
-  Trash2,
-  Link2
-} from '@lucide/vue'
+import { ROOM_ICON_OPTIONS, getRoomIcon } from './roomIcons'
 
 export interface RoomFormData {
   id?: string
@@ -26,7 +21,7 @@ export interface RoomFormData {
   areaM2: number
   price: number
   status?: 'Available' | 'Occupied' | 'Reserved' | 'Maintenance' | 'Overdue'
-  imageUrl?: string
+  icon?: string
 }
 
 const props = withDefaults(
@@ -63,14 +58,8 @@ const form = ref<RoomFormData>({
   areaM2: 32,
   price: 250,
   status: 'Available',
-  imageUrl: ''
+  icon: 'DoorOpen'
 })
-
-// Image Upload States
-const fileInputRef = ref<HTMLInputElement | null>(null)
-const isDragging = ref(false)
-const showUrlInput = ref(false)
-const tempUrl = ref('')
 
 function syncData() {
   if (props.room) {
@@ -82,7 +71,7 @@ function syncData() {
       areaM2: Number(props.room.areaM2) || 30,
       price: Number(props.room.price) || 200,
       status: props.room.status || 'Available',
-      imageUrl: props.room.imageUrl || ''
+      icon: props.room.icon || (props.room.type?.toLowerCase().includes('bed') ? 'BedDouble' : 'DoorOpen')
     }
   } else {
     form.value = {
@@ -92,11 +81,9 @@ function syncData() {
       areaM2: 32,
       price: 250,
       status: 'Available',
-      imageUrl: ''
+      icon: 'DoorOpen'
     }
   }
-  tempUrl.value = ''
-  showUrlInput.value = false
 }
 
 watch(
@@ -109,50 +96,6 @@ watch(
   { immediate: true }
 )
 
-function triggerFileInput() {
-  fileInputRef.value?.click()
-}
-
-function handleFileChange(event: Event) {
-  const target = event.target as HTMLInputElement
-  const file = target.files?.[0]
-  if (file) {
-    processFile(file)
-  }
-}
-
-function handleFileDrop(event: DragEvent) {
-  isDragging.value = false
-  const file = event.dataTransfer?.files?.[0]
-  if (file && file.type.startsWith('image/')) {
-    processFile(file)
-  }
-}
-
-function processFile(file: File) {
-  const reader = new FileReader()
-  reader.onload = (e) => {
-    form.value.imageUrl = e.target?.result as string
-  }
-  reader.readAsDataURL(file)
-}
-
-function removeImage() {
-  form.value.imageUrl = ''
-  tempUrl.value = ''
-  if (fileInputRef.value) {
-    fileInputRef.value.value = ''
-  }
-}
-
-function applyUrl() {
-  if (tempUrl.value.trim()) {
-    form.value.imageUrl = tempUrl.value.trim()
-    tempUrl.value = ''
-    showUrlInput.value = false
-  }
-}
-
 function handleSubmit() {
   if (!form.value.roomNumber.trim()) return
 
@@ -163,7 +106,7 @@ function handleSubmit() {
       floor: Number(form.value.floor) || 1,
       areaM2: Number(form.value.areaM2) || 30,
       price: Number(form.value.price) || 200,
-      imageUrl: form.value.imageUrl?.trim() || undefined
+      icon: form.value.icon || 'DoorOpen'
     },
     isEdit: isEdit.value
   })
@@ -237,137 +180,48 @@ function handleSubmit() {
           </div>
         </div>
 
-        <!-- Room Thumbnail Image Upload & Delete Section -->
-        <div class="space-y-1.5 pt-1 border-t border-slate-100">
+        <!-- Room Icon Selection Section (Replaces Image Upload) -->
+        <div class="space-y-2 pt-2 border-t border-slate-100">
           <div class="flex items-center justify-between">
             <label class="block text-xs sm:text-sm font-medium text-slate-700">
-              រូបភាពបន្ទប់ (Room Thumbnail - 16:9)
+              ជ្រើសរើសរូបតំណាងបន្ទប់ (Select Room Icon) *
             </label>
-            <Button
-              v-if="!form.imageUrl"
-              type="button"
-              variant="link"
-              size="xs"
-              class="h-auto p-0 text-xs text-emerald-600 hover:text-emerald-700 font-semibold gap-1"
-              @click="showUrlInput = !showUrlInput"
-            >
-              <Link2 class="h-3 w-3" />
-              <span>{{ showUrlInput ? 'ជ្រើសរើសឯកសារ' : 'ប្រើតំណរូបភាព URL' }}</span>
-            </Button>
+            <div class="flex items-center gap-1.5 text-xs text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md font-medium border border-emerald-100">
+              <component :is="getRoomIcon(form.icon)" class="h-3.5 w-3.5" />
+              <span>បានជ្រើសរើស</span>
+            </div>
           </div>
 
-          <!-- 1. Display Image Preview with Delete & Change Button -->
-          <div
-            v-if="form.imageUrl"
-            class="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-100 aspect-video group shadow-xs"
-          >
-            <img
-              :src="form.imageUrl"
-              alt="Room preview"
-              class="w-full h-full object-cover"
-            />
-
-            <!-- Subtle dark overlay for action buttons readability -->
-            <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-slate-900/40 opacity-90 transition-opacity" />
-
-            <!-- Top Left: Thumbnail Badge -->
-            <div class="absolute top-2.5 left-2.5">
-              <span class="inline-flex items-center gap-1 rounded-md bg-slate-900/75 backdrop-blur-xs px-2 py-0.5 text-[11px] font-semibold text-white shadow-xs">
-                <ImageIcon class="h-3 w-3 text-slate-300" />
-                <span>រូបភាពបន្ទប់ (16:9)</span>
-              </span>
-            </div>
-
-            <!-- Top Right: Delete Image Button -->
-            <Button
+          <!-- Icon Selection Grid -->
+          <div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
+            <button
+              v-for="item in ROOM_ICON_OPTIONS"
+              :key="item.id"
               type="button"
-              variant="destructive"
-              size="xs"
-              class="absolute top-2.5 right-2.5 shadow-md gap-1 bg-rose-600 hover:bg-rose-700 text-white font-semibold"
-              @click="removeImage"
-              title="លុបរូបភាពចេញ"
-            >
-              <Trash2 class="h-3.5 w-3.5" />
-              <span>លុបរូបភាព (Delete)</span>
-            </Button>
-
-            <!-- Bottom Left: Change Image Button -->
-            <Button
-              type="button"
-              variant="secondary"
-              size="xs"
-              class="absolute bottom-2.5 left-2.5 shadow-md gap-1 bg-white/95 hover:bg-white text-slate-800 font-semibold border border-slate-200/80"
-              @click="triggerFileInput"
-              title="ផ្លាស់ប្តូររូបភាព"
-            >
-              <UploadCloud class="h-3.5 w-3.5 text-slate-600" />
-              <span>ប្តូររូបភាព</span>
-            </Button>
-          </div>
-
-          <!-- 2. No Image: Dropzone / URL Input Mode -->
-          <div v-else>
-            <!-- URL Input Mode -->
-            <div v-if="showUrlInput" class="flex gap-2">
-              <Input
-                v-model="tempUrl"
-                type="url"
-                placeholder="https://images.unsplash.com/... ឬតំណរូបភាព"
-                class="h-9 rounded-xl border-slate-200 text-xs sm:text-sm flex-1"
-                @keydown.enter.prevent="applyUrl"
-              />
-              <Button
-                type="button"
-                variant="primary"
-                size="sm"
-                class="shrink-0 h-9 font-semibold"
-                :disabled="!tempUrl.trim()"
-                @click="applyUrl"
-              >
-                <span>ដាក់រូប</span>
-              </Button>
-            </div>
-
-            <!-- Drag & Drop Upload Zone Mode -->
-            <div
-              v-else
-              role="button"
-              tabindex="0"
-              @click="triggerFileInput"
-              @keydown.enter.prevent="triggerFileInput"
-              @keydown.space.prevent="triggerFileInput"
-              @dragover.prevent="isDragging = true"
-              @dragleave.prevent="isDragging = false"
-              @drop.prevent="handleFileDrop"
+              @click="form.icon = item.id"
               :class="[
-                'rounded-xl border-2 border-dashed p-4 text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-1.5',
-                isDragging
-                  ? 'border-emerald-500 bg-emerald-50/60'
-                  : 'border-slate-200 hover:border-emerald-500/60 bg-slate-50/60 hover:bg-emerald-50/20'
+                'flex flex-col items-center justify-center p-2 rounded-xl border text-center transition-all cursor-pointer gap-1 group',
+                form.icon === item.id
+                  ? 'border-emerald-500 bg-emerald-50/80 text-emerald-800 ring-2 ring-emerald-500/25 shadow-2xs'
+                  : 'border-slate-200/90 bg-white hover:border-slate-300 hover:bg-slate-50 text-slate-600'
               ]"
             >
-              <div class="h-10 w-10 rounded-xl bg-white shadow-2xs border border-slate-200/80 flex items-center justify-center text-slate-400 group-hover:text-emerald-600">
-                <UploadCloud class="h-5 w-5 text-emerald-600" />
+              <div
+                :class="[
+                  'h-8 w-8 rounded-lg flex items-center justify-center transition-colors',
+                  form.icon === item.id
+                    ? 'bg-emerald-600 text-white shadow-2xs'
+                    : 'bg-slate-100 text-slate-500 group-hover:bg-slate-200 group-hover:text-slate-800'
+                ]"
+              >
+                <component :is="item.icon" class="h-4 w-4" />
               </div>
-              <div>
-                <span class="text-xs font-semibold text-slate-800 block">
-                  ចុចដើម្បីជ្រើសរើសរូបភាព ឬអូសទម្លាក់ទីនេះ
-                </span>
-                <span class="text-[11px] text-slate-400 block mt-0.5">
-                  PNG, JPG, WebP ទំហំមិនលើស 5MB (ទម្រង់ 16:9 ស័ក្តិសមបំផុត)
-                </span>
+              <div class="space-y-0.5">
+                <span class="block text-[11px] font-semibold leading-tight">{{ item.labelKh }}</span>
+                <span class="block text-[9px] text-slate-400 leading-tight">{{ item.labelEn }}</span>
               </div>
-            </div>
+            </button>
           </div>
-
-          <!-- Hidden Native File Input -->
-          <input
-            ref="fileInputRef"
-            type="file"
-            accept="image/*"
-            class="hidden"
-            @change="handleFileChange"
-          />
         </div>
 
         <!-- Footer Actions -->

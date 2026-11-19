@@ -9,6 +9,8 @@ import {
 } from '@lucide/vue'
 import Button from '~/components/ui/button/Button.vue'
 import Badge from '~/components/ui/badge/Badge.vue'
+import { getRoomIcon } from '~/components/properties/roomIcons'
+import { getTelegramUrl } from '~/utils/telegram'
 import {
   Table,
   TableHeader,
@@ -37,6 +39,7 @@ const room = ref({
   roomNumber: 'A-101',
   floor: 1,
   type: '1 Bed Studio',
+  icon: 'Home',
   areaM2: 32,
   price: 250,
   deposit: 250,
@@ -123,24 +126,6 @@ function handleGenerateInvoice() {
   showInvoiceDialog.value = false
   showToast(`បានចេញវិក្កយបត្រថ្មីសម្រាប់បន្ទប់ ${room.value.roomNumber} ជោគជ័យ!`)
 }
-
-function getTelegramUrl(phoneOrUsername?: string) {
-  if (!phoneOrUsername) return '#'
-  const clean = phoneOrUsername.trim().replace(/\s+/g, '')
-  if (clean.startsWith('@')) {
-    return `https://t.me/${clean.substring(1)}`
-  }
-  if (clean.startsWith('http://') || clean.startsWith('https://')) {
-    return clean
-  }
-  let phone = clean.replace(/[^0-9+]/g, '')
-  if (phone.startsWith('0')) {
-    phone = '+855' + phone.substring(1)
-  } else if (!phone.startsWith('+') && phone.length >= 8) {
-    phone = '+' + phone
-  }
-  return `https://t.me/${phone}`
-}
 </script>
 
 <template>
@@ -167,16 +152,21 @@ function getTelegramUrl(phoneOrUsername?: string) {
     <!-- Room Hero Banner -->
     <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-2xs">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div class="flex items-center gap-2.5">
-            <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">បន្ទប់ {{ room.roomNumber }}</h1>
-            <Badge variant="outlineInfo" class="text-xs sm:text-sm font-semibold px-2.5 py-0.5">
-              {{ room.statusLabelKh }}
-            </Badge>
+        <div class="flex items-center gap-3.5">
+          <div class="h-12 w-12 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 shrink-0 shadow-2xs">
+            <component :is="getRoomIcon(room.icon, room.type)" class="h-6 w-6" />
           </div>
-          <p class="text-xs sm:text-sm text-slate-500 mt-1">
-            ជាន់ទី {{ room.floor }} • {{ room.type }} • ទំហំ {{ room.areaM2 }}m²
-          </p>
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">បន្ទប់ {{ room.roomNumber }}</h1>
+              <Badge variant="outlineInfo" class="text-xs sm:text-sm font-semibold px-2.5 py-0.5">
+                {{ room.statusLabelKh }}
+              </Badge>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+              ជាន់ទី {{ room.floor }} • {{ room.type }} • ទំហំ {{ room.areaM2 }}m²
+            </p>
+          </div>
         </div>
 
         <div class="flex items-center gap-3">
